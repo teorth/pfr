@@ -50,6 +50,12 @@ lemma IdentDistrib.snd_id
   nth_rewrite 2 [this]
   exact identDistrib_id_right measurable_snd.aemeasurable
 
+/-- If `(f, h)` is distributed like `(g, φ ∘ g)`, then `h = φ ∘ f` almost everywhere. -/
+lemma IdentDistrib.ae_eq_comp_of_prodMk [DiscreteMeasurableSpace (γ × δ)] {h : α → δ}
+    {φ : γ → δ} (hfg : IdentDistrib (fun a ↦ (f a, h a)) (fun b ↦ (g b, φ (g b))) μ ν) :
+    h =ᵐ[μ] φ ∘ f :=
+  hfg.symm.ae_snd (p := fun x ↦ x.2 = φ x.1) .of_discrete (.of_forall fun _ ↦ rfl)
+
 protected lemma IdentDistrib.cond (hs : MeasurableSet s) (hf' : Measurable f') (hg' : Measurable g')
     (hfg : IdentDistrib (fun a ↦ (f a, f' a)) (fun b ↦ (g b, g' b)) μ ν) :
     IdentDistrib f g (μ[|f' ⁻¹' s]) (ν[|g' ⁻¹' s]) where
@@ -110,6 +116,17 @@ lemma _root_.MeasureTheory.MeasurePreserving.identDistrib {α β γ : Type*} {X 
   · exact hX
   · exact AEMeasurable.comp_aemeasurable A hf.aemeasurable
   · rw [← AEMeasurable.map_map_of_aemeasurable A hf.aemeasurable, hf.map_eq]
+
+/-- Mutual independence of a finite family of random variables only depends on its joint law. -/
+lemma iIndepFun.of_identDistrib {ι : Type*} [Finite ι] {κ : ι → Type*}
+    [∀ i, MeasurableSpace (κ i)] [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    {F : ∀ i, α → κ i} {G : ∀ i, β → κ i} (hF : iIndepFun F μ)
+    (h : IdentDistrib (fun a i ↦ F i a) (fun b i ↦ G i b) μ ν) : iIndepFun G ν := by
+  have := Fintype.ofFinite ι
+  have hFG i : IdentDistrib (F i) (G i) μ ν := h.comp (measurable_pi_apply i)
+  rw [iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hFG i).aemeasurable_fst] at hF
+  rw [iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hFG i).aemeasurable_snd, ← h.map_eq, hF]
+  simp_rw [(hFG _).map_eq]
 
 end ProbabilityTheory
 
