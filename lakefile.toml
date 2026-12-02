@@ -26,7 +26,7 @@ git = "https://github.com/leanprover-community/add-combi.git"
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "903b0b6f8adcb9254cd914395f1e1c7902548c2b"
+rev = "b5247b08f113aa4b0a7e8d7eff83846c3a7c672b"
 
 [[lean_lib]]
 name = "PFR"
