@@ -93,6 +93,77 @@ lemma condMultiDist_of_cast {m m' : ℕ} (h : m' = m) {Ω : Fin m → Type*}
   · simp; congr
   intros; simp; infer_instance
 
+/-- If each column of an independent array `X'` is distributed like a permutation of an
+independent family `X`, then the entropy of each row sum of `X'` is at most
+`H[∑ j, X j] + ∑ j, d[X' (i, j) # X' (i, j)]`. -/
+lemma entropy_rowSum_le {G : Type u} [MeasurableFinGroup G] {m : ℕ} {Ω : Type u}
+    [hΩ : MeasureSpace Ω] [IsProbabilityMeasure hΩ.volume] {X : Fin m → Ω → G}
+    (hX : ∀ i, Measurable (X i)) (h_indep : iIndepFun X) {Ω' : Type u} [hΩ' : MeasureSpace Ω']
+    [IsProbabilityMeasure hΩ'.volume] {X' : Fin m × Fin m → Ω' → G}
+    (hX' : ∀ i j, Measurable (X' (i, j))) (h_indep' : iIndepFun X')
+    (hperm : ∀ j, ∃ e : Fin m ≃ Fin m, IdentDistrib (fun ω ↦ (fun i ↦ X' (i, j) ω))
+      (fun ω ↦ (fun i ↦ X (e i) ω))) (i : Fin m) :
+    H[fun ω ↦ ∑ j, X' (i, j) ω] ≤ H[∑ j, X j] + ∑ j, d[X' (i, j) # X' (i, j)] := by
+  obtain ⟨ν, XX, XX', hν, hXX, hXX', h_indep_XX_XX', hident_X, hident_X', hfin_XX, hfin_XX'⟩ :=
+    independent_copies_finiteRange (X := fun ω i ↦ X i ω) (Y := fun ω q ↦ X' q ω)
+    (by fun_prop) (by fun_prop) ℙ ℙ
+  let Ω'' := (Fin m → G) × (Fin m × Fin m → G)
+  let : MeasureSpace (Ω'') := ⟨ν⟩
+  let Z : Fin m → Ω'' → G := fun i ω ↦ XX ω i
+  let Z' : Fin m × Fin m → Ω'' → G := fun i ω ↦ XX' ω i
+  have hindep_Z : iIndepFun Z ℙ := h_indep.of_identDistrib hident_X.symm
+  have hindep_Z' : iIndepFun Z' ℙ := h_indep'.of_identDistrib hident_X'.symm
+  have hindep_all : iIndepFun (Sum.elim Z Z') ℙ := hindep_Z.sum_elim ℙ hindep_Z' h_indep_XX_XX'
+  let s : Finset (Fin m ⊕ (Fin m × Fin m)) := Finset.image Sum.inl Finset.univ
+  let t : Finset (Fin m ⊕ (Fin m × Fin m)) := Finset.image Sum.inr {q|q.1=i}
+  have hdisj : Disjoint s t := by rw [Finset.disjoint_left]; simp [s,t]
+  have ht: t.Nonempty := by use Sum.inr (i, i); simp [t]
+  choose e he using hperm
+  let f : Fin m ⊕ (Fin m × Fin m) → Fin m ⊕ (Fin m × Fin m) := fun x ↦ match x with
+  | Sum.inl i => Sum.inl i
+  | Sum.inr (i, j) => Sum.inl ((e j) i)
+  convert ent_of_sum_le_ent_of_sum hdisj _ _ hindep_all f _
+  · apply IdentDistrib.entropy_congr
+    convert! hident_X'.symm.comp (u := fun x ↦ ∑ j:Fin m, x (i, j)) _ <;> try fun_prop
+    ext ω
+    simp only [Finset.sum_apply, Finset.coe_filter, Finset.mem_univ, true_and, Sum.inr.injEq,
+      implies_true, Set.injOn_of_eq_iff_eq, Finset.sum_image, Sum.elim_inr, Function.comp_apply,
+      t, Z, Z']
+    apply Finset.sum_nbij' (Prod.snd) (fun j ↦ (i, j))
+    on_goal 5 =>
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Prod.forall]; rintro a b rfl; rfl
+    all_goals simp
+  · apply IdentDistrib.entropy_congr
+    convert! hident_X.symm.comp (u := fun x ↦ ∑ j, x j) _ <;> try fun_prop
+    all_goals ext ω; simp [Z, Z', s]
+    simp [Finset.sum_image Sum.inl_injective.injOn]
+  · let g : Fin m ⊕ (Fin m × Fin m) → Fin m := fun x ↦ match x with
+    | Sum.inl i => i
+    | Sum.inr (i, j) => j
+    apply Finset.sum_nbij' (fun j ↦ Sum.inr (i, j)) g (by simp [t]) (by simp [t, g])
+      (by simp [g]) (by simp [t, g])
+    simp only [Finset.mem_univ, Sum.elim_inr, Sum.elim_inl, forall_const, f]
+    intro j
+    have hident_1 : IdentDistrib (X' (i, j)) (Z' (i, j)) ℙ ℙ := by
+      exact hident_X'.symm.comp (u := fun x ↦ x (i, j)) (by fun_prop)
+    have h1 : IdentDistrib (X ((e j) i)) (Z ((e j) i)) ℙ ℙ := by
+      exact hident_X.symm.comp (u := fun x ↦ x ((e j) i)) (by fun_prop)
+    have h2 : IdentDistrib (X' (i, j)) (X ((e j) i)) ℙ ℙ := by
+      exact (he j).comp (u := fun x ↦ x i) (by fun_prop)
+    have hident_2 : IdentDistrib (Z' (i, j)) (Z ((e j) i)) ℙ ℙ := hident_1.symm.trans (h2.trans h1)
+    calc
+      _ = d[Z' (i, j) # Z ((e j) i)] :=
+        IdentDistrib.rdist_congr hident_1 (hident_1.trans hident_2)
+      _ = H[Z' (i, j) - Z ((e j) i)] - H[Z' (i, j)]/2 - H[Z ((e j) i)]/2 := by
+        apply IndepFun.rdist_eq <;> try fun_prop
+        symm
+        apply h_indep_XX_XX'.comp (φ := fun x ↦ x (e j i)) (ψ := fun x ↦ x (i, j)) <;> fun_prop
+      _ = H[Z' (i, j) - Z ((e j) i)] - H[Z ((e j) i)]/2 - H[Z ((e j) i)]/2 := by
+        rw [IdentDistrib.entropy_congr hident_2]
+      _ = _ := by ring
+  · fun_prop
+  intro x; simp [f,t,s]; aesop
+
 -- Spelling here is *very* janky. Feel free to respell
 /-- Suppose that $X_{i, j}$, $1 \leq i, j \leq m$, are jointly independent $G$-valued random
 variables, such that for each $j = 1,\dots,m$, the random variables $(X_{i, j})_{i = 1}^m$
@@ -129,65 +200,8 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
   set A : Fin p.m → ℝ := fun j ↦ D[ column j; fun _ ↦ hΩ']
     - D[ column j | fun i ↦ S i j; fun _ ↦ hΩ']
   set B : ℝ := D[ column last; fun _ ↦ hΩ'] - D[ fun i ω ↦ ∑ j, X' (i, j) ω; fun _ ↦ hΩ']
-  have h1 : I₀ ≤ ∑ j ∈ .Iio last, A j + B := by
-    -- significant dependent type hell here because `p.m` is not defeq of the form `m+1`.
-    -- One might refactor the rest of the argument to do this, but I think this claim is
-    -- the only place where it is a serious issue.
-    set m := p.m - 1
-    have hm' : m+1 = p.m := by omega
-    let X'' : Fin (m+1) × Fin (m+1) → Ω' → G := fun (i, j) ↦ X' (i.cast hm', j.cast hm')
-    convert cor_multiDist_chainRule _ X'' (by fun_prop) _ using 1
-    · let ι : (Fin (m+1) → G) → (Fin p.m → G) := fun f ↦ f ∘ (Fin.cast hm'.symm)
-      have hι : Function.Injective ι := by
-        intro f g h; ext i; replace h := congrFun h (i.cast hm'); simpa [ι] using h
-      observe hid : Function.Injective (id: G → G)
-      have hA : ι ∘ (fun ω ↦ (fun j ↦ ∑ i, X'' (i, j) ω)) = fun ω ↦ (fun j ↦ ∑ i, X' (i, j) ω) := by
-        ext ω j
-        simp only [Function.comp_apply]
-        apply Function.Bijective.sum_comp (Fin.cast_bijective hm') (fun i ↦ X' (i, j) ω)
-      have hB : ι ∘ (fun ω ↦ (fun i ↦ ∑ j, X'' (i, j) ω)) = fun ω ↦ (fun i ↦ ∑ j, X' (i, j) ω) := by
-        ext ω i
-        simp only [Function.comp_apply]
-        apply Function.Bijective.sum_comp (Fin.cast_bijective hm') (fun j ↦ X' (i, j) ω)
-      have hC : (id : G → G) ∘ (∑ p, X'' p) = fun ω ↦ ∑ i, ∑ j, X' (i, j) ω := by
-        ext ω
-        simp only [Function.comp_apply, Finset.sum_apply, ← Finset.sum_product']
-        apply Function.Bijective.sum_comp ⟨_, _⟩ (fun x ↦ X' x ω)
-        · intro ⟨_, _⟩ ⟨_, _⟩ h
-          simpa using h
-        intro ⟨i, j⟩
-        use ⟨i.cast hm'.symm, j.cast hm'.symm⟩
-        simp
-      rw [← condMutualInfo_of_inj' ?_ ?_ ?_ _ hι hι hid, hA, hB, hC] <;> fun_prop
-    · rw [add_sub_assoc]; congr 1
-      · convert Finset.sum_image (g := fun j:Fin m ↦ j.castSucc.cast hm')
-          (f := A) (s := Finset.univ) _ using 2 with _ _ n _
-        · ext ⟨n, hn⟩
-          simp only [Finset.mem_Iio, Fin.mk_lt_mk, Finset.mem_image, Finset.mem_univ, true_and,
-            last]
-          constructor
-          · intro h; use ⟨n, by omega⟩; simp
-          rintro ⟨⟨n', hn'⟩, h⟩; simp at h; omega
-        · simp only [X'', A, column, S]
-          congr 1
-          · convert multiDist_of_cast hm' (fun _ ↦ hΩ') inferInstance _ with i
-            rfl
-          convert condMultiDist_of_cast hm' (fun _ ↦ hΩ') (fun i ↦ X' (i, Fin.cast hm' n.castSucc))
-            (fun i ↦ ∑ k ∈ Finset.Ici (Fin.cast hm' n.castSucc), X' (i, k)) using 2
-          ext i ω
-          simp only [Finset.sum_apply]
-          convert! Finset.sum_map _ (finCongr hm'.symm).toEmbedding _
-          ext i; simp
-        simpa [Function.comp_def] using (Fin.cast_injective _).comp (Fin.castSucc_injective _)
-      simp only [Fin.cast_top, B, column, X'']; congr 1
-      · symm; convert multiDist_of_cast hm' (fun _ ↦ hΩ') inferInstance _ with i
-        rfl
-      symm; convert multiDist_of_cast hm' (fun _ ↦ hΩ') inferInstance _ with i
-      ext ω
-      simp only [Finset.sum_apply]
-      apply Function.Bijective.sum_comp (Fin.cast_bijective hm') (fun j ↦ X' (Fin.cast hm' i, j) ω)
-    apply ProbabilityTheory.iIndepFun.precomp _ h_indep'
-    intro ⟨i, j⟩ ⟨i', j'⟩ h; simpa using h
+  have h1 : I₀ ≤ ∑ j ∈ .Iio last, A j + B :=
+    cor_multiDist_chainRule hΩ' X' (fun p ↦ hX' p.1 p.2) h_indep'
   have hD (j: Fin p.m) : D[column j ; fun x ↦ hΩ'] = k := by
     obtain ⟨e, he⟩ := hperm j
     calc
@@ -335,79 +349,8 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
         convert Equiv.sum_comp e _ with i _
         apply IdentDistrib.entropy_congr; exact he.comp (u := fun x ↦ x i) (by fun_prop)
       _ ≤ _ := by simp
-  have h8 (i : Fin p.m) : H[V i] ≤ H[ ∑ j, X j] + ∑ j, d[X' (i, j) # X' (i, j)] := by
-    obtain ⟨ν, XX, XX', hν, hXX, hXX', h_indep_XX_XX', hident_X, hident_X', hfin_XX, hfin_XX'⟩ :=
-      independent_copies_finiteRange (X := fun ω i ↦ X i ω) (Y := fun ω q ↦ X' q ω)
-      (by fun_prop) (by fun_prop) ℙ ℙ
-    let Ω'' := (Fin p.m → G) × (Fin p.m × Fin p.m → G)
-    let : MeasureSpace (Ω'') := ⟨ν⟩
-    let Z : Fin p.m → Ω'' → G := fun i ω ↦ XX ω i
-    let Z' : Fin p.m × Fin p.m → Ω'' → G := fun i ω ↦ XX' ω i
-    -- the claim below could be abstracted into a Mathlib lemma.
-    have hindep_Z : iIndepFun Z ℙ := by
-      rw [iIndepFun_iff_map_fun_eq_pi_map] at h_indep ⊢ <;> try fun_prop
-      convert h_indep with i
-      · exact IdentDistrib.map_eq hident_X
-      apply IdentDistrib.map_eq
-      exact hident_X.comp (u := fun x ↦ x i) (by fun_prop)
-    have hindep_Z' : iIndepFun Z' ℙ := by
-      rw [iIndepFun_iff_map_fun_eq_pi_map] at h_indep' ⊢ <;> try fun_prop
-      convert h_indep' with i
-      · exact IdentDistrib.map_eq hident_X'
-      apply IdentDistrib.map_eq
-      exact hident_X'.comp (u := fun x ↦ x i) (by fun_prop)
-    have hindep_all : iIndepFun (Sum.elim Z Z') ℙ := hindep_Z.sum_elim ℙ hindep_Z' h_indep_XX_XX'
-    let s : Finset (Fin p.m ⊕ (Fin p.m × Fin p.m)) := Finset.image Sum.inl Finset.univ
-    let t : Finset (Fin p.m ⊕ (Fin p.m × Fin p.m)) := Finset.image Sum.inr {q|q.1=i}
-    have hdisj : Disjoint s t := by rw [Finset.disjoint_left]; simp [s,t]
-    have ht: t.Nonempty := by use Sum.inr (i,one); simp [t]
-    choose e he using hperm
-    let f : Fin p.m ⊕ (Fin p.m × Fin p.m) → Fin p.m ⊕ (Fin p.m × Fin p.m) := fun x ↦ match x with
-    | Sum.inl i => Sum.inl i
-    | Sum.inr (i, j) => Sum.inl ((e j) i)
-    convert ent_of_sum_le_ent_of_sum hdisj _ _ hindep_all f _
-    · apply IdentDistrib.entropy_congr
-      convert! hident_X'.symm.comp (u := fun x ↦ ∑ j:Fin p.m, x (i, j)) _ <;> try fun_prop
-      ext ω
-      simp only [Finset.sum_apply, Finset.coe_filter, Finset.mem_univ, true_and, Sum.inr.injEq,
-        implies_true, Set.injOn_of_eq_iff_eq, Finset.sum_image, Sum.elim_inr, Function.comp_apply,
-        t, Z, Z']
-      apply Finset.sum_nbij' (Prod.snd) (fun j ↦ (i, j))
-      on_goal 5 =>
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Prod.forall]; rintro a b rfl; rfl
-      all_goals simp
-    · apply IdentDistrib.entropy_congr
-      convert! hident_X.symm.comp (u := fun x ↦ ∑ j, x j) _ <;> try fun_prop
-      all_goals ext ω; simp [Z, Z', s]
-      simp [Finset.sum_image Sum.inl_injective.injOn]
-    · let g : Fin p.m ⊕ (Fin p.m × Fin p.m) → Fin p.m := fun x ↦ match x with
-      | Sum.inl i => i
-      | Sum.inr (i, j) => j
-      apply Finset.sum_nbij' (fun j ↦ Sum.inr (i, j)) g (by simp [t]) (by simp [t, g])
-        (by simp [g]) (by simp [t, g])
-      simp only [Finset.mem_univ, Sum.elim_inr, Sum.elim_inl, forall_const, f]
-      intro j
-      have hident_1 : IdentDistrib (X' (i, j)) (Z' (i, j)) ℙ ℙ := by
-        exact hident_X'.symm.comp (u := fun x ↦ x (i, j)) (by fun_prop)
-      have hident_2 : IdentDistrib (Z' (i, j)) (Z ((e j) i)) ℙ ℙ := by
-        apply hident_1.symm.trans
-        have h1 : IdentDistrib (X ((e j) i)) (Z ((e j) i)) ℙ ℙ := by
-          exact hident_X.symm.comp (u := fun x ↦ x ((e j) i)) (by fun_prop)
-        have h2 : IdentDistrib (X' (i, j)) (X ((e j) i)) ℙ ℙ := by
-          exact (he j).comp (u := fun x ↦ x i) (by fun_prop)
-        exact h2.trans h1
-      calc
-        _ = d[Z' (i, j) # Z ((e j) i)] :=
-          IdentDistrib.rdist_congr hident_1 (hident_1.trans hident_2)
-        _ = H[Z' (i, j) - Z ((e j) i)] - H[Z' (i, j)]/2 - H[Z ((e j) i)]/2 := by
-          apply IndepFun.rdist_eq <;> try fun_prop
-          symm
-          apply h_indep_XX_XX'.comp (φ := fun x ↦ x (e j i)) (ψ := fun x ↦ x (i, j)) <;> fun_prop
-        _ = H[Z' (i, j) - Z ((e j) i)] - H[Z ((e j) i)]/2 - H[Z ((e j) i)]/2 := by
-          rw [IdentDistrib.entropy_congr hident_2]
-        _ = _ := by ring
-    · fun_prop
-    intro x; simp [f,t,s]; aesop
+  have h8 (i : Fin p.m) : H[V i] ≤ H[ ∑ j, X j] + ∑ j, d[X' (i, j) # X' (i, j)] :=
+    entropy_rowSum_le hX h_indep hX' h_indep' hperm i
   have h9 : ∑ i, H[V i] ≤ p.m * ∑ i, d[X i # X i] + ∑ i, H[X i] + p.m * k := calc
     _ ≤ ∑ i, (H[ ∑ j, X j] + ∑ j, d[X' (i, j) # X' (i, j)]) := by
       apply Finset.sum_le_sum; intro i _; exact h8 i

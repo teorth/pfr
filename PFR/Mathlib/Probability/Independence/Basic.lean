@@ -87,6 +87,20 @@ lemma iIndepFun.blocks_comp {f : ∀ i, Ω → β i} {J : Type*} {K : J → Type
     iIndepFun (fun j a ↦ φ j (fun k ↦ f (S j k) a)) μ :=
   (Kernel.iIndepFun.blocks S hS hf hmeas).comp φ hφ
 
+/-- The rows of an independent array of random variables are independent. -/
+lemma iIndepFun.rows {γ : Type*} [MeasurableSpace γ] {f : ι × ι' → Ω → γ}
+    (hf : iIndepFun f μ) (hmeas : ∀ p, Measurable (f p)) :
+    iIndepFun (fun i ω j ↦ f (i, j) ω) μ :=
+  hf.blocks (fun i j ↦ (i, j)) (fun _ _ h ↦ Set.disjoint_left.2 <| by
+    rintro _ ⟨_, rfl⟩ ⟨_, hk⟩; exact h congr($hk.symm.1)) hmeas
+
+/-- The columns of an independent array of random variables are independent. -/
+lemma iIndepFun.cols {γ : Type*} [MeasurableSpace γ] {f : ι × ι' → Ω → γ}
+    (hf : iIndepFun f μ) (hmeas : ∀ p, Measurable (f p)) :
+    iIndepFun (fun j ω i ↦ f (i, j) ω) μ :=
+  hf.blocks (fun j i ↦ (i, j)) (fun _ _ h ↦ Set.disjoint_left.2 <| by
+    rintro _ ⟨_, rfl⟩ ⟨_, hk⟩; exact h congr($hk.symm.2)) hmeas
+
 lemma iIndepFun.finsetSum [MeasurableSpace β'] [AddCommMonoid β'] [MeasurableAdd₂ β']
     {f : ι → Ω → β'} {J : Type*}
     (S : J → Finset ι) (h_disjoint : Set.PairwiseDisjoint Set.univ S)
@@ -121,6 +135,17 @@ lemma IndepFun.finsetSum [m : MeasurableSpace β'] [AddCommMonoid β'] [Measurab
   rw [← h_true, ← h_false]
   convert hindep.indepFun Bool.true_eq_false_eq_False
   all_goals simp
+
+/-- Sums of a family of independent random variables over three pairwise disjoint index sets are
+independent. -/
+lemma iIndepFun.finsetSum_three [MeasurableSpace β'] [AddCommMonoid β'] [MeasurableAdd₂ β']
+    {f : ι → Ω → β'} {s t u : Finset ι} (hf_Indep : iIndepFun f μ)
+    (hf_meas : ∀ i, Measurable (f i)) (hst : Disjoint s t) (hsu : Disjoint s u)
+    (htu : Disjoint t u) : iIndepFun ![∑ i ∈ s, f i, ∑ i ∈ t, f i, ∑ i ∈ u, f i] μ := by
+  convert iIndepFun.finsetSum ![s, t, u] ?_ hf_Indep hf_meas with j
+  · fin_cases j <;> simp
+  intro i _ j _ hij
+  fin_cases i <;> fin_cases j <;> simp_all [onFun, hst.symm, hsu.symm, htu.symm]
 
 universe u
 /-- A variant of iIndepFun.finsets_comp where we conclude the independence of just two functions

@@ -58,16 +58,13 @@ lemma rdist_of_neg_le [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (hX :
   obtain ⟨ν, X', Y', hν, mX', mY', h_indep', hXX', hYY'⟩ := independent_copies hX hY μ μ'
   rw [← hXX'.rdist_congr hYY', ← hXX'.rdist_congr hYY'.neg]
   obtain ⟨Ω₀, mΩ₀, XY'₁, XY'₂, Z', ν'₀, hν'₀, hXY'₁, hXY'₂, hZ', h_condIndep, h_id1sub, h_id2sub⟩
-    := condIndep_copies (⟨X', Y'⟩) (X' - Y') (mX'.prodMk mY') (by fun_prop) ν
+    := condIndep_copies (⟨X', Y'⟩) (X' - Y') (by fun_prop) (by fun_prop) ν
   let X₁' := fun ω ↦ (XY'₁ ω).fst
   let Y'₁ := fun ω ↦ (XY'₁ ω).snd
   let X₂' := fun ω ↦ (XY'₂ ω).fst
   let Y'₂ := fun ω ↦ (XY'₂ ω).snd
-  have mX₁' : Measurable X₁' := by fun_prop
-  have mY'₁ : Measurable Y'₁ := by fun_prop
   have Z'eq1 : Z' =ᵐ[ν'₀] X₁' - Y'₁ :=
-    (IdentDistrib.ae_snd h_id1sub.symm (MeasurableSet.of_discrete (s := {x | x.2 = x.1.1 - x.1.2}))
-      (Eventually.of_forall fun ω ↦ rfl) :)
+    h_id1sub.ae_eq_comp_of_prodMk (φ := fun x : G × G ↦ x.1 - x.2)
   obtain ⟨ν₀, XY₁XY₂Z, XY₃, hν₀, hXY₁XY₂Z, hXY₃, h_indep, h_idXY₁XY₂Z, h_idXY₃⟩ :=
     independent_copies (hXY'₁.prodMk hXY'₂ |>.prodMk hZ') (mX'.prodMk mY') ν'₀ ν
   let X₁ ω := (XY₁XY₂Z ω).fst.fst.fst
@@ -83,17 +80,12 @@ lemma rdist_of_neg_le [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (hX :
   have mY₂ : Measurable Y₂ := by fun_prop
   have mX₃ : Measurable X₃ := by fun_prop
   have mY₃ : Measurable Y₃ := by fun_prop
-  have mZ : Measurable Z := by fun_prop
   have idXY₁Z : IdentDistrib (⟨⟨X₁, Y₁⟩, Z⟩) (⟨⟨X', Y'⟩, X' - Y'⟩) ν₀ ν :=
     h_idXY₁XY₂Z.comp (.of_discrete (f := fun x ↦ (x.1.1, x.2))) |>.trans h_id1sub
   have idXY₂Z : IdentDistrib (⟨⟨X₂, Y₂⟩, Z⟩) (⟨⟨X', Y'⟩, X' - Y'⟩) ν₀ ν :=
     h_idXY₁XY₂Z.comp (.of_discrete (f := fun x ↦ (x.1.2, x.2))) |>.trans h_id2sub
-  have idXY₁ : IdentDistrib (⟨X₁, Y₁⟩) (⟨X', Y'⟩) ν₀ ν := by
-    convert! h_idXY₁XY₂Z.comp (.of_discrete (f := fun x ↦ x.1.1)) |>.trans ?_
-    exact h_id1sub.comp (.of_discrete (f := fun ((x, y), _) ↦ (x, y)))
-  have idXY₂ : IdentDistrib (⟨X₂, Y₂⟩) (⟨X', Y'⟩) ν₀ ν := by
-    convert! h_idXY₁XY₂Z.comp (.of_discrete (f := fun x ↦ x.1.2)) |>.trans ?_
-    exact h_id2sub.comp (.of_discrete (f := fun ((x, y), _) ↦ (x, y)))
+  have idXY₁ : IdentDistrib (⟨X₁, Y₁⟩) (⟨X', Y'⟩) ν₀ ν := idXY₁Z.comp (.of_discrete (f := Prod.fst))
+  have idXY₂ : IdentDistrib (⟨X₂, Y₂⟩) (⟨X', Y'⟩) ν₀ ν := idXY₂Z.comp (.of_discrete (f := Prod.fst))
   have idXY₃ : IdentDistrib (⟨X₃, Y₃⟩) (⟨X', Y'⟩) ν₀ ν := h_idXY₃
   have idX₁ : IdentDistrib X₁ X' ν₀ ν := idXY₁.comp (by fun_prop)
   have idY₁ : IdentDistrib Y₁ Y' ν₀ ν := idXY₁.comp (by fun_prop)
@@ -109,12 +101,10 @@ lemma rdist_of_neg_le [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (hX :
     h_idXY₁XY₂Z.comp (.of_discrete (f := fun x ↦ (x.1.2, x.2)))
   have idZZ' : IdentDistrib Z Z' ν₀ ν'₀ :=
     h_idXY₁XY₂Z.comp .of_discrete
-  have Zeq1 : Z =ᵐ[ν₀] X₁ - Y₁ := (IdentDistrib.ae_snd idXY₁Z.symm
-      (MeasurableSet.of_discrete (s := {x | x.2 = x.1.1 - x.1.2}))
-      (Eventually.of_forall fun ω ↦ rfl) :)
+  have Zeq1 : Z =ᵐ[ν₀] X₁ - Y₁ :=
+    idXY₁Z.ae_eq_comp_of_prodMk (φ := fun x : G × G ↦ x.1 - x.2)
   have Zeq2 : Z =ᵐ[ν₀] X₂ - Y₂ :=
-    (IdentDistrib.ae_snd idXY₂Z.symm (MeasurableSet.of_discrete (s := {x | x.2 = x.1.1 - x.1.2}))
-      (Eventually.of_forall fun ω ↦ rfl) :)
+    idXY₂Z.ae_eq_comp_of_prodMk (φ := fun x : G × G ↦ x.1 - x.2)
   have iX₁Y₃ : IndepFun X₁ Y₃ ν₀ := by
     exact h_indep.comp (.of_discrete (f := fun x ↦ x.1.1.1)) (.of_discrete (f := fun x ↦ x.2))
   have iX₃Y₂ : IndepFun X₃ Y₂ ν₀ := by
@@ -142,21 +132,14 @@ lemma rdist_of_neg_le [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (hX :
   have dX1Y1 : d[X' ; ν # Y' ; ν] = d[X₁ ; ν₀ # Y₁ ; ν₀] := (idX₁.rdist_congr idY₁).symm
   have dX1Y3 : d[X' ; ν # Y' ; ν] = d[X₁ ; ν₀ # Y₃ ; ν₀] := (idX₁.rdist_congr idY₃).symm
   have dX3Y2 : d[X' ; ν # Y' ; ν] = d[X₃ ; ν₀ # Y₂ ; ν₀] := (idX₃.rdist_congr idY₂).symm
-  have meas1321 : Measurable (⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩) := (mX₁.sub mY₃).prodMk <| mX₂.prodMk mY₁
-  have meas321321 : Measurable (⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩) := (mX₃.sub mY₂).prodMk meas1321
-  have meas11 : Measurable (⟨X₁, Y₁⟩) := mX₁.prodMk mY₁
-  have meas22 : Measurable (⟨X₂, Y₂⟩) := mX₂.prodMk mY₂
-  have meas1122 : Measurable (⟨⟨X₁, Y₁⟩, ⟨X₂, Y₂⟩⟩) := meas11.prodMk meas22
-  have meas33 : Measurable (⟨X₃, Y₃⟩) := mX₃.prodMk mY₃
-  have meas1neg1 : Measurable (X₁ - Y₁) := mX₁.sub mY₁
   have in1 : H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, ⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩⟩ ; ν₀] + H[X₃ + Y₃; ν₀]
       ≤ H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, X₃ + Y₃⟩ ; ν₀] + H[⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩ ; ν₀] :=
-    entropy_triple_add_entropy_le _ (by fun_prop) meas33 (mX₃.add mY₃)
+    entropy_triple_add_entropy_le _ (by fun_prop) (by fun_prop) (by fun_prop)
   have eq2 : H[X₃ + Y₃; ν₀] = 1/2 * H[X'; ν] + 1/2 * H[Y'; ν] + d[X'; ν # -Y'; ν] := by
     rw [hX3, hY3, dX3negY3, hnegY3, iX₃negY₃.rdist_eq mX₃ mY₃.neg, sub_neg_eq_add]
     ring
   have eq3 : H[⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩ ; ν₀] = H[X'; ν] + H[Y'; ν] :=
-    hX3Y3 ▸ entropy_of_comp_eq_of_comp ν₀ (meas33 |>.prodMk <| mX₃.add mY₃) meas33
+    hX3Y3 ▸ entropy_of_comp_eq_of_comp ν₀ (by fun_prop) (by fun_prop)
       (fun ((x3, y3), _) ↦ (x3, y3)) (fun (x3, y3) ↦ ((x3, y3), x3 + y3)) rfl rfl
   have eq4' : X₁ =ᵐ[ν₀] X₂ - Y₂ + Y₁ := by
     filter_upwards [Zeq1, Zeq2] with ω hZ hZ'
@@ -169,45 +152,30 @@ lemma rdist_of_neg_le [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (hX :
       = H[⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩ ; ν₀] :=
     calc
       _ = H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, (X₃ - Y₂) - (X₁ - Y₃) + X₂ + Y₁⟩ ; ν₀] := by
-        refine IdentDistrib.entropy_congr <|
-          IdentDistrib.of_ae_eq (meas321321.prodMk <| mX₃.add mY₃).aemeasurable ?_
+        refine IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq (by fun_prop) ?_
         filter_upwards [eq4] with ω h
         simp only [Prod.mk.injEq, h, Pi.add_apply, Pi.sub_apply, and_self]
       _ = _ := by
-        refine entropy_of_comp_eq_of_comp ν₀
-          (meas321321.prodMk <| (((mX₃.sub mY₂).sub (mX₁.sub mY₃)).add mX₂).add mY₁) meas321321
+        refine entropy_of_comp_eq_of_comp ν₀ (by fun_prop) (by fun_prop)
           (fun ((x3y2, (x1y3, (x2, y1))), _) ↦ (x3y2, (x1y3, (x2, y1))))
           (fun (x3y2, (x1y3, (x2, y1))) ↦ ((x3y2, (x1y3, (x2, y1))), x3y2 - x1y3 + x2 + y1))
           rfl rfl
   have in6 : H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, X₃ + Y₃⟩ ; ν₀]
       ≤ H[X₃ - Y₂; ν₀] + H[X₁ - Y₃; ν₀] + H[X₂; ν₀] + H[Y₁; ν₀] := by
-    rw [eq5]
-    refine (entropy_pair_le_add ?_ meas1321 ν₀).trans ?_
-    · exact (mX₃.sub mY₂)
-    simp only [add_assoc, add_le_add_iff_left]
-    refine (entropy_pair_le_add ?_ ?_ ν₀).trans ?_
-    · exact (mX₁.sub mY₃)
-    · exact (mX₂.prodMk mY₁)
-    simp only [add_le_add_iff_left]
-    exact entropy_pair_le_add mX₂ mY₁ ν₀
+    have := entropy_pair_le_add (mX₃.sub mY₂) ((mX₁.sub mY₃).prodMk (mX₂.prodMk mY₁)) ν₀
+    have := entropy_pair_le_add (mX₁.sub mY₃) (mX₂.prodMk mY₁) ν₀
+    have := entropy_pair_le_add mX₂ mY₁ ν₀
+    linarith
   have eq7 : H[X₃ - Y₂; ν₀] = 1/2 * (H[X'; ν] + H[Y'; ν]) + d[X'; ν # Y'; ν] := by
-    rw [dX3Y2, iX₃Y₂.rdist_eq mX₃ mY₂, hX3, hY2]
-    ring_nf
+    rw [dX3Y2, iX₃Y₂.rdist_eq mX₃ mY₂, hX3, hY2]; ring
   have eq8 : H[X₁ - Y₃; ν₀] = 1/2 * (H[X'; ν] + H[Y'; ν]) + d[X'; ν # Y'; ν] := by
-    rw [dX1Y3, iX₁Y₃.rdist_eq mX₁ mY₃, hX1, hY3]
-    ring_nf
+    rw [dX1Y3, iX₁Y₃.rdist_eq mX₁ mY₃, hX1, hY3]; ring
   have eq8' : H[X₁ - Y₁; ν₀] = 1/2 * (H[X'; ν] + H[Y'; ν]) + d[X'; ν # Y'; ν] := by
-    rw [dX1Y1, iX₁Y₁.rdist_eq mX₁ mY₁, hX1, hY1]
-    ring_nf
-  have in9 : H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, X₃ + Y₃⟩ ; ν₀]
-      ≤ 2 * H[X'; ν] + 2 * H[Y'; ν] + 2 * d[X'; ν # Y'; ν] := by
-    rw [eq7, eq8, ← hX2, ← hY1] at in6
-    ring_nf at in6 ⊢
-    exact in6
+    rw [dX1Y1, iX₁Y₁.rdist_eq mX₁ mY₁, hX1, hY1]; ring
   have in10 : H[⟨X₁, ⟨Y₁, ⟨X₂, ⟨Y₂, ⟨X₃, Y₃⟩⟩⟩⟩⟩ ; ν₀]
       ≤ H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, ⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩⟩ ; ν₀] := by
-    convert! entropy_comp_le ν₀
-      (meas321321.prodMk <| meas33.prodMk <| mX₃.add mY₃)
+    convert! entropy_comp_le ν₀ (X := ⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, ⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩⟩)
+      (by fun_prop)
       (fun ((x3y2, x1y3, x2, y1), (x3, y3), _) ↦ (x1y3 + y3, y1, x2, x3 - x3y2, x3, y3))
       <;> simp only [comp_apply, Pi.sub_apply, sub_add_cancel, sub_sub_cancel]
   have eq11 : H[⟨X₁, ⟨Y₁, ⟨X₂, ⟨Y₂, ⟨X₃, Y₃⟩⟩⟩⟩⟩ ; ν₀]
@@ -215,22 +183,19 @@ lemma rdist_of_neg_le [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (hX :
         - H[X₁ - Y₁; ν₀] + H[⟨X₃, Y₃⟩ ; ν₀] := by
     calc
       _ = H[⟨⟨X₁', Y'₁⟩, ⟨X₂', Y'₂⟩⟩ ; ν'₀] + H[⟨X₃, Y₃⟩ ; ν₀] := by
-        rw [← idXY₁₂XY'₁₂.entropy_congr, ← (entropy_pair_eq_add meas1122 meas33).mpr i112233]
-        exact entropy_of_comp_eq_of_comp ν₀
-          (mX₁.prodMk <| mY₁.prodMk <| mX₂.prodMk <| mY₂.prodMk <| meas33)
-          (meas1122.prodMk meas33)
+        rw [← idXY₁₂XY'₁₂.entropy_congr,
+          ← (entropy_pair_eq_add (by fun_prop) (by fun_prop)).mpr i112233]
+        exact entropy_of_comp_eq_of_comp ν₀ (by fun_prop) (by fun_prop)
           (fun (x1, (y1, (x2, (y2, (x3, y3))))) ↦ (((x1, y1), (x2, y2)), (x3, y3)))
           (fun (((x1, y1), (x2, y2)), (x3, y3)) ↦ (x1, (y1, (x2, (y2, (x3, y3)))))) rfl rfl
       _ = H[⟨⟨X₁', Y'₁⟩, ⟨⟨X₂', Y'₂⟩, X₁' - Y'₁⟩⟩ ; ν'₀] + H[⟨X₃, Y₃⟩ ; ν₀] := by
         congr 1
-        exact entropy_of_comp_eq_of_comp ν'₀ (hXY'₁.prodMk hXY'₂)
-          (hXY'₁.prodMk <| hXY'₂.prodMk <| mX₁'.sub mY'₁)
+        exact entropy_of_comp_eq_of_comp ν'₀ (by fun_prop) (by fun_prop)
           (fun ((x1, y1), (x2, y2)) ↦ ((x1, y1), ((x2, y2), x1 - y1)))
           (fun ((x1, y1), ((x2, y2), _)) ↦ ((x1, y1), (x2, y2))) rfl rfl
       _ = H[⟨⟨X₁', Y'₁⟩, ⟨⟨X₂', Y'₂⟩, Z'⟩⟩ ; ν'₀] + H[⟨X₃, Y₃⟩ ; ν₀] := by
         congr 1
-        refine IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq
-          (hXY'₁.prodMk <| hXY'₂.prodMk <| mX₁'.sub mY'₁).aemeasurable ?_
+        refine IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq (by fun_prop) ?_
         filter_upwards [Z'eq1] with ω h
         simp only [Prod.mk.injEq, Pi.sub_apply, h, and_self]
       _ = H[⟨⟨X₁, Y₁⟩, Z⟩ ; ν₀] + H[⟨⟨X₂, Y₂⟩, Z⟩ ; ν₀] - H[Z ; ν₀]
@@ -239,62 +204,30 @@ lemma rdist_of_neg_le [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (hX :
           idXY₂ZXY'₂Z'.entropy_congr, idZZ'.entropy_congr]
       _ = H[⟨⟨X₁, Y₁⟩, X₁ - Y₁⟩ ; ν₀] + H[⟨⟨X₂, Y₂⟩, X₂ - Y₂⟩ ; ν₀] - H[X₁ - Y₁ ; ν₀]
           + H[⟨X₃, Y₃⟩ ; ν₀] := by
-        rw [IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq mZ.aemeasurable Zeq1]
+        rw [IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq (by fun_prop) Zeq1]
         congr 3
-        · refine IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq
-            (((mX₁.prodMk mY₁).prodMk mZ).aemeasurable) ?_
+        · refine IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq (by fun_prop) ?_
           filter_upwards [Zeq1] with ω h
           simp only [Prod.mk.injEq, h, Pi.sub_apply, and_self]
-        · refine IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq
-            ((mX₂.prodMk mY₂).prodMk mZ).aemeasurable ?_
+        · refine IdentDistrib.entropy_congr <| IdentDistrib.of_ae_eq (by fun_prop) ?_
           filter_upwards [Zeq2] with ω h
           simp only [Prod.mk.injEq, h, Pi.sub_apply, and_self]
       _ = H[⟨X₁, ⟨Y₁, X₁ - Y₁⟩⟩ ; ν₀] + H[⟨X₂, ⟨Y₂, X₂ - Y₂⟩⟩ ; ν₀]
           - H[X₁ - Y₁; ν₀] + H[⟨X₃, Y₃⟩ ; ν₀] := by
         congr 3
-        · exact entropy_of_comp_eq_of_comp ν₀ (meas11.prodMk meas1neg1)
-            (mX₁.prodMk <| mY₁.prodMk <| mX₁.sub mY₁)
+        · exact entropy_of_comp_eq_of_comp ν₀ (by fun_prop) (by fun_prop)
             (fun ((x1, y1),x1y1) ↦ (x1, (y1, x1y1))) (fun (x1, (y1, x1y1)) ↦ ((x1, y1),x1y1))
             rfl rfl
-        · exact entropy_of_comp_eq_of_comp ν₀ (meas22.prodMk <| (mX₂).sub (mY₂))
-            (mX₂.prodMk <| mY₂.prodMk <| mX₂.sub mY₂)
+        · exact entropy_of_comp_eq_of_comp ν₀ (by fun_prop) (by fun_prop)
             (fun ((x1, y1),x1y1) ↦ (x1, (y1, x1y1))) (fun (x1, (y1, x1y1)) ↦ ((x1, y1),x1y1))
             rfl rfl
   have eq12_aux1 : H[⟨X₁, ⟨Y₁, X₁ - Y₁⟩⟩ ; ν₀] = H[⟨X₁, Y₁⟩ ; ν₀] :=
-    entropy_of_comp_eq_of_comp ν₀
-      (mX₁.prodMk <| mY₁.prodMk <| mX₁.sub mY₁) meas11
+    entropy_of_comp_eq_of_comp ν₀ (by fun_prop) (by fun_prop)
       (fun (x1, (y1, _)) ↦ (x1, y1)) (fun (x1, y1) ↦ (x1, (y1, x1 - y1))) rfl rfl
   have eq12_aux2 : H[⟨X₂, ⟨Y₂, X₂ - Y₂⟩⟩ ; ν₀] = H[⟨X₂, Y₂⟩ ; ν₀] :=
-    entropy_of_comp_eq_of_comp ν₀
-      (mX₂.prodMk <| mY₂.prodMk <| mX₂.sub mY₂) meas22
+    entropy_of_comp_eq_of_comp ν₀ (by fun_prop) (by fun_prop)
       (fun (x1, (y1, _)) ↦ (x1, y1)) (fun (x1, y1) ↦ (x1, (y1, x1 - y1))) rfl rfl
-  have eq12 : H[⟨X₁, ⟨Y₁, ⟨X₂, ⟨Y₂, ⟨X₃, Y₃⟩⟩⟩⟩⟩ ; ν₀]
-      = 5/2 * (H[X'; ν] + H[Y'; ν]) - d[X'; ν # Y'; ν] := by
-    rw [eq11, eq8', eq12_aux1, eq12_aux2, hX1Y1, hX2Y2, hX3Y3]
-    ring_nf
-  suffices h : 3 * (H[X'; ν] + H[Y'; ν]) - d[X'; ν # Y'; ν] + d[X'; ν # -Y'; ν]
-      ≤ 3 * (H[X'; ν] + H[Y'; ν]) + 2 * d[X'; ν # Y'; ν] by
-    simp only [sub_eq_add_neg, add_assoc, add_le_add_iff_left, neg_add_le_iff_le_add] at h
-    ring_nf at h ⊢
-    exact h
-  calc
-    _ = 5/2 * (H[X' ; ν] + H[Y' ; ν]) - d[X' ; ν # Y' ; ν]
-        + 1/2 * (H[X' ; ν] + H[Y' ; ν]) + d[X' ; ν # -Y' ; ν] := by
-      ring
-    _ ≤ H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, ⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩⟩ ; ν₀]
-        + 1/2 * (H[X' ; ν] + H[Y' ; ν]) + d[X' ; ν # -Y' ; ν] := by
-      simp only [one_div, add_le_add_iff_right, eq12 ▸ in10]
-    _ = H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, ⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩⟩ ; ν₀] + H[X₃ + Y₃ ; ν₀] := by
-      simp only [one_div, eq2]
-      ring
-    _ ≤ H[⟨⟨X₃ - Y₂, ⟨X₁ - Y₃, ⟨X₂, Y₁⟩⟩⟩, X₃ + Y₃⟩ ; ν₀] + H[⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩ ; ν₀] := in1
-    _ ≤ 2 * (H[X' ; ν] + H[Y' ; ν]) + 2 * d[X' ; ν # Y' ; ν] + H[⟨⟨X₃, Y₃⟩, X₃ + Y₃⟩ ; ν₀] := by
-      gcongr
-      ring_nf at in9 ⊢
-      simp only [in9]
-    _ = 3 * (H[X' ; ν] + H[Y' ; ν]) + 2 * d[X' ; ν # Y' ; ν] := by
-      simp only [eq3]
-      ring
+  linarith
 
 /-- If `n ≥ 0` and `X, Y₁, ..., Yₙ` are jointly independent `G`-valued random variables,
 then `H[Y i₀ + ∑ i ∈ s, Y i; μ] - H[Y i₀; μ] ≤ ∑ i ∈ s, (H[Y i₀ + Y i; μ] - H[Y i₀; μ])`. -/
@@ -932,6 +865,21 @@ lemma multiDist_indep {m : ℕ} {Ω : Type*} (hΩ : MeasureSpace Ω) [IsProbabil
   ext ω
   simp
 
+/-- For an independent array `X (i, j)` of random variables, the multidistance of its rows is the
+sum of the multidistances of its columns. -/
+lemma multiDist_rows_eq_sum_cols [Finite G] {m n : ℕ} {Ω : Type*} (hΩ : MeasureSpace Ω)
+    [IsProbabilityMeasure hΩ.volume] {X : Fin m × Fin n → Ω → G} (hX : ∀ p, Measurable (X p))
+    (h_indep : iIndepFun X) :
+    D[fun i ω j ↦ X (i, j) ω ; fun _ ↦ hΩ] = ∑ j, D[fun i ↦ X (i, j) ; fun _ ↦ hΩ] := by
+  rw [multiDist_indep hΩ (by fun_prop) (h_indep.rows hX)]
+  simp_rw [multiDist_indep hΩ (fun _ ↦ hX _) (h_indep.precomp (Prod.mk_left_injective _)),
+    iIndepFun.entropy_eq_add (fun _ ↦ hX _) (h_indep.precomp (Prod.mk_right_injective _))]
+  convert congr($(iIndepFun.entropy_eq_add (by fun_prop)
+    ((h_indep.cols hX).comp (fun _ x ↦ ∑ i, x i) (by fun_prop))) - _) using 2
+  · congr 1; ext; simp
+  · rw [Finset.sum_sub_distrib, ← Finset.sum_div, Finset.sum_comm (γ := Fin n)]
+    congr! 3 with j; ext; simp
+
 lemma multiDist_nonneg_of_indep [Finite G] {m : ℕ} {Ω : Type*} (hΩ : MeasureSpace Ω)
     [IsProbabilityMeasure hΩ.volume] (X : Fin m → Ω → G) (hX : ∀ i, Measurable (X i))
     (h_indep : iIndepFun X ℙ) :
@@ -1293,8 +1241,8 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
   obtain ⟨Ω', hΩ', μ', X', hprob', h_indep', hX'⟩ :=
     independent_copies'_finiteRange (mS := mS₂) (mΩ := mΩ₂) (fun i ↦ (X i.2)) (fun i ↦ hmes i.2)
       (fun _ ↦ volume)
-  have hX'meas i := (hX' i).1
   let hΩ' : MeasureSpace Ω' := ⟨μ'⟩
+  have hmes' (i : Fin 2 × Fin m) : Measurable (X' i) := (hX' i).1
   set W₀ := ∑ i, X' (0, i)
   set W₁ := ∑ i, X' (1, i)
   have hW_ident (a: Fin 2) : IdentDistrib (∑ i, X' (a, i)) (∑ i, X i) := by
@@ -1302,24 +1250,18 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
       refine IdentDistrib.iprodMk ?_ hprob' inferInstance ?_ h_indep
       · intro i; exact (hX' (a,i)).2.1
       exact h_indep'.precomp (Prod.mk_right_injective a)
-    convert IdentDistrib.comp this (u := fun x ↦ ∑ i, x i) (by measurability)
+    convert IdentDistrib.comp this (u := fun x ↦ ∑ i, x i) (by fun_prop)
     all_goals ext ω; simp
   have hW₀_ident : IdentDistrib W₀ (∑ i, X i) := hW_ident 0
   have hW₁_ident : IdentDistrib W₁ (∑ i, X i) := hW_ident 1
-  have hW₀_mes : Measurable W₀ := by fun_prop
-  have hW₁_mes : Measurable W₁ := by fun_prop
   have hW₀W₁ : H[W₁] = H[W₀] := (hW₁_ident.trans hW₀_ident.symm).entropy_congr
   have hfin' (i : Fin 2 × Fin m) : FiniteRange (X' i) := (hX' i).2.2
-  have hmes' (i : Fin 2 × Fin m) : Measurable (X' i) := (hX' i).1
   have claim (a b : Fin m) (hab : a ≠ b) : H[W₀ + W₁] ≤ 3 * H[W₀] - H[X a] - H[X b] := by
     set W₀' := ∑ i ∈ Finset.univ.erase a, X' (0, i)
     set W₁' := ∑ i ∈ Finset.univ.erase b, X' (1, i)
     have hW₀' : W₀ = W₀' + X' (0, a) := (Finset.sum_erase_add _ _ (Finset.mem_univ a)).symm
-    have hW₁' : W₁ = X' (1, b) + W₁' := by
-      rw [add_comm]
-      exact (Finset.sum_erase_add _ _ (Finset.mem_univ b)).symm
-    have hW₀'_mes : Measurable W₀' := by fun_prop
-    have hW₁'_mes : Measurable W₁' := by fun_prop
+    have hW₁' : W₁ = X' (1, b) + W₁' :=
+      (Finset.sum_erase_add _ _ (Finset.mem_univ b)).symm.trans (add_comm _ _)
     have h1a : H[W₀' + X' (0,a)] = H[W₀] := by rw [hW₀']
     have h1b : H[W₀ + W₁] = H[W₀' + X' (0, a) + W₁] := by rw [hW₀']
     have h1c : H[X' (1, b) + W₁'] = H[W₁] := by rw [hW₁']
@@ -1337,119 +1279,27 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
       · apply h_indep'.indepFun; simp [hab]
       apply h_indep.indepFun; simp [hab]
     have h3: H[X a + X b] ≤ H[W₀] := by
-      set W := ∑ i ∈ {a, b}ᶜ, X' (0, i)
-      have : W₀ = X' (0, a) + X' (0, b) + W := by
+      have : W₀ = X' (0, a) + X' (0, b) + ∑ i ∈ {a, b}ᶜ, X' (0, i) := by
         rw [add_comm]
         convert (Finset.sum_compl_add_sum {a, b} (fun a ↦ X' (0,a))).symm using 2
         simp [hab]
-      rw [this, ←h2d]
-      apply (le_max_left _ _).trans (max_entropy_le_entropy_add _ _ _)
-      · fun_prop
-      · fun_prop
-      set S : Finset (Fin 2 × Fin m) := {(0,a), (0, b)}
-      set ι : Fin m ↪ Fin 2 × Fin m := Function.Embedding.sectR (0:Fin 2) (Fin m)
-      set S' : Finset (Fin 2 × Fin m) := Finset.map ι {a, b}ᶜ
-      have hab' : ((0:Fin 2),a) ≠ (0, b) := by simp [hab]
-      have h_disjoint : Disjoint S S' := by
-        rw [Finset.disjoint_left]; intro ⟨i, j⟩ h; simp [S,S',ι] at h ⊢; tauto
-      set φ : (S → G) → G := fun x ↦ ∑ i, x i
-      set φ' : (S' → G) → G := fun x ↦ ∑ i, x i
-      have hφ : Measurable φ := by
-        apply Finset.measurable_sum
-        intro i _; exact measurable_pi_apply i
-      have hφ' : Measurable φ' := by
-        apply Finset.measurable_sum
-        intro i _; exact measurable_pi_apply i
-      convert! iIndepFun.finsets_comp' h_disjoint h_indep' hmes' hφ hφ' using 1
-      · ext ω
-        simp only [Fin.isValue, Pi.add_apply, Finset.univ_eq_attach, φ]
-        rw [Finset.sum_attach S (fun i ↦ X' i ω), Finset.sum_pair hab']
-      ext ω
-      simp only [Finset.sum_apply, Finset.univ_eq_attach, W, φ']
-      rw [Finset.sum_attach S' (fun i ↦ X' i ω)]
-      simp only [S', Finset.sum_map]
-      congr
+      rw [this, ← h2d]
+      refine (le_max_left _ _).trans (max_entropy_le_entropy_add (by fun_prop) (by fun_prop) ?_)
+      convert IndepFun.finsetSum h_indep' hmes' (s := {(0, a), (0, b)})
+        (t := ({a, b}ᶜ : Finset _).map (.sectR 0 _)) (by simp [Finset.disjoint_left]) using 1
+      · rw [Finset.sum_pair (by simp [hab])]
+      · simp only [Finset.sum_map, Embedding.sectR_apply]
     have h4a : H[W₀' + X' (0, a) + W₁] - H[W₀' + X' (0, a)] ≤ H[X' (0, a) + W₁] - H[X' (0,a)] := by
-      apply kaimanovich_vershik _ hW₀'_mes (hmes' (0,a)) hW₁_mes
-      set S : Fin 3 → Finset (Fin 2 × Fin m) :=
-        fun i ↦ match i with
-        | 0 => Finset.map (Function.Embedding.sectR (0:Fin 2) (Fin m)) (Finset.univ.erase a)
-        | 1 => {(0,a)}
-        | 2 => Finset.map (Function.Embedding.sectR (1:Fin 2) (Fin m)) Finset.univ
-      have h_disjoint01 : Disjoint (S 0) (S 1) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
-        simp only [Fin.isValue, Finset.map_erase, Embedding.sectR_apply, Finset.mem_erase, ne_eq,
-          Prod.mk.injEq, not_and, Finset.mem_map, Finset.mem_univ, true_and, exists_eq_right,
-          Finset.mem_singleton, S] at hb hc ⊢
-        intro _
-        have := hb.1 (hb.2.symm)
-        rwa [hc.2]
-      have h_disjoint02 : Disjoint (S 0) (S 2) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
-        simp [S] at hb hc ⊢
-        simp [←hb.2, ←hc]
-      have h_disjoint12 : Disjoint (S 1) (S 2) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
-        simp [S] at hb hc ⊢
-        simp [hb.1, ←hc]
-      have h_disjoint : Set.PairwiseDisjoint Set.univ S := by
-        rw [Set.PairwiseDisjoint, Set.Pairwise]
-        simp_rw [Fin.forall_fin_three]
-        simp [h_disjoint01, h_disjoint01.symm, h_disjoint02, h_disjoint02.symm, h_disjoint12,
-          h_disjoint12.symm]
-      set φ : (j:Fin 3) → ((i:S j) → G) → G := fun j x ↦ ∑ i, x i
-      have hφ (j:Fin 3) : Measurable (φ j) := by
-        simp only [Finset.univ_eq_attach, φ]
-        apply Finset.measurable_sum
-        intro i _; exact measurable_pi_apply i
-      convert! iIndepFun.finsets_comp S h_disjoint h_indep' hmes' φ hφ using 1
-      ext j ω
-      fin_cases j <;> simp [φ, Finset.sum_attach _ (fun i ↦ X' i ω), S, W₁, W₀']
+      refine kaimanovich_vershik ?_ (by fun_prop) (hmes' (0,a)) (by fun_prop)
+      convert h_indep'.finsetSum_three hmes' (s := (Finset.univ.erase a).map (.sectR 0 _))
+        (t := {(0, a)}) (u := Finset.univ.map (.sectR 1 _)) ?_ ?_ ?_ using 2 <;>
+        simp [W₀', W₁, Finset.disjoint_left]
     have h4b :
         H[X' (0, a) + X' (1, b) + W₁'] - H[X' (0, a) + X' (1, b)]
           ≤ H[X' (1, b) + W₁'] - H[X' (1, b)] := by
-      apply kaimanovich_vershik _ (hmes' (0,a)) (hmes' (1, b)) hW₁'_mes
-      set S : Fin 3 → Finset (Fin 2 × Fin m) :=
-        fun i ↦ match i with
-        | 0 => {(0,a)}
-        | 1 => {(1, b)}
-        | 2 => Finset.map (Function.Embedding.sectR (1:Fin 2) (Fin m)) (Finset.univ.erase b)
-      have h_disjoint01 : Disjoint (S 0) (S 1) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
-        simp [S] at hb hc ⊢
-        simp [hb.1, hc.1]
-      have h_disjoint02 : Disjoint (S 0) (S 2) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
-        simp [S] at hb hc ⊢
-        simp [hb.1, ←hc.2]
-      have h_disjoint12 : Disjoint (S 1) (S 2) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i,d) hd (j, c) hc
-        simp only [Fin.isValue, Finset.map_erase, Embedding.sectR_apply, Finset.mem_singleton,
-          Prod.mk.injEq, Finset.mem_erase, ne_eq, not_and, Finset.mem_map, Finset.mem_univ,
-          true_and, exists_eq_right, S] at hd hc ⊢
-        intro _
-        replace hc := hc.1 hc.2.symm
-        contrapose hc
-        rw [←hc, hd.2]
-      have h_disjoint : Set.PairwiseDisjoint Set.univ S := by
-        rw [Set.PairwiseDisjoint, Set.Pairwise]
-        simp_rw [Fin.forall_fin_three]
-        simp [h_disjoint01, h_disjoint01.symm, h_disjoint02, h_disjoint02.symm, h_disjoint12,
-          h_disjoint12.symm]
-      set φ : (j:Fin 3) → ((i:S j) → G) → G := fun j x ↦ ∑ i, x i
-      have hφ (j:Fin 3) : Measurable (φ j) := by
-        simp only [Finset.univ_eq_attach, φ]
-        apply Finset.measurable_sum
-        intro i _; exact measurable_pi_apply i
-      convert! iIndepFun.finsets_comp S h_disjoint h_indep' hmes' φ hφ using 1
-      ext j ω
-      fin_cases j <;> simp [φ, Finset.sum_attach _ (fun i ↦ X' i ω), S, W₁']
+      refine kaimanovich_vershik ?_ (hmes' (0,a)) (hmes' (1, b)) (by fun_prop)
+      convert h_indep'.finsetSum_three hmes' (s := {(0, a)}) (t := {(1, b)})
+        (u := (Finset.univ.erase b).map (.sectR 1 _)) ?_ ?_ ?_ using 2 <;> simp [W₁']
     linarith
   replace claim := offDiag_sum_le _ _ claim
   have hm' : m ≥ 1 := by linarith
@@ -1457,48 +1307,21 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
     offDiag_sum_const hm', offDiag_sum_left hm', offDiag_sum_right hm'] at claim
   have claim2 : m * (m - 1) * H[W₀+W₁] - m*(m - 1)*H[W₀] ≤
     2 * m*(m - 1)*H[W₀] - 2 * (m - 1) * ∑ j, H[X j] := by linarith
-  have hpos : (m:ℝ) * (m - 1) > 0 := by
-    have : (0 : ℝ) < m - 1 := by simp; linarith
-    positivity
+  have hpos : (m:ℝ) * (m - 1) > 0 := by have : (2 : ℝ) ≤ m := mod_cast hm; nlinarith
   apply le_of_mul_le_mul_left _ hpos
   convert! claim2 using 1
   · rw [← mul_sub_left_distrib]; congr
     have hW₁_ident' : IdentDistrib (-W₁) (-∑ i, X i) := hW₁_ident.comp (u := (-·)) (by fun_prop)
-    rw [IdentDistrib.rdist_congr hW₀_ident.symm hW₁_ident'.symm, IndepFun.rdist_eq _ hW₀_mes _]
-    · simp only [sub_neg_eq_add]
-      rw [entropy_neg hW₁_mes]
+    rw [IdentDistrib.rdist_congr hW₀_ident.symm hW₁_ident'.symm,
+      IndepFun.rdist_eq _ (by fun_prop) (by fun_prop)]
+    · rw [sub_neg_eq_add, entropy_neg (by fun_prop)]
       linarith
-    · set S : Finset (Fin 2 × Fin m) := .map (.sectR (0:Fin 2) (Fin m)) .univ
-      set S' : Finset (Fin 2 × Fin m) := .map (.sectR (1:Fin 2) (Fin m)) .univ
-      have h_disjoint : Disjoint S S' := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i,a) ha (j, b) hb
-        simp [S,S'] at ha hb ⊢
-        simp [← ha, ←hb]
-      set φ : (S → G) → G := fun x ↦ ∑ i, x i
-      set φ' : (S' → G) → G := fun x ↦ - ∑ i, x i
-      have hφ : Measurable φ := by
-        apply Finset.measurable_sum
-        intro i _; exact measurable_pi_apply i
-      have hφ' : Measurable φ' := by
-        apply Measurable.neg
-        apply Finset.measurable_sum
-        intro i _; exact measurable_pi_apply i
-      convert! iIndepFun.finsets_comp' h_disjoint h_indep' hmes' hφ hφ' using 1
-      · ext ω
-        simp only [Finset.sum_apply, Finset.univ_eq_attach, W₀, φ]
-        rw [Finset.sum_attach S (fun i ↦ X' i ω)]
-        simp [S]
-      ext ω
-      simp only [Finset.univ_eq_attach, W₁, φ']
-      rw [Finset.sum_attach S' (fun i ↦ X' i ω)]
-      simp [S']
-    exact Measurable.neg hW₁_mes
+    · have := IndepFun.finsetSum h_indep' hmes' (s := Finset.univ.map (.sectR 0 _))
+        (t := Finset.univ.map (.sectR 1 _)) (by simp [Finset.disjoint_left])
+      simp only [Finset.sum_map, Embedding.sectR_apply] at this
+      exact this.comp measurable_id measurable_neg
   rw [multiDist_indep _ hmes h_indep]
-  have : H[∑ i, X i] = H[W₀] := by
-    apply IdentDistrib.entropy_congr
-    exact hW₀_ident.symm
-  rw [this]
+  rw [hW₀_ident.entropy_congr.symm]
   field_simp
 
 /-- If `D[X_[m]]=0`, then for each `i ∈ I` there is a finite subgroup `H_i ≤ G` such that
@@ -1796,12 +1619,9 @@ lemma multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [MeasurableSing
   set avg_HpiX := (∑ i, H[π ∘ X i])/m
   set avg_HXpiX := (∑ i, H[X i | π ∘ X i])/m
   have hSmes : Measurable S := by fun_prop
-  have hpiXmes : Measurable piX := by
-    rw [measurable_pi_iff]
-    intro i
-    exact Measurable.comp .of_discrete (hmes i)
+  have hpiXmes : Measurable piX := by fun_prop
   have eq1 : I[S : piX | π ∘ S] = H[S | π ∘ S] + H[piX | π ∘ S] - H[⟨S, piX⟩ | π ∘ S] := by
-    rw [condMutualInfo_eq hSmes hpiXmes (Measurable.comp .of_discrete hSmes)]
+    rw [condMutualInfo_eq hSmes hpiXmes (by fun_prop)]
   have eq1a : H[S | π ∘ S] = H[S] - H[π ∘ S] :=
     condEntropy_comp_self hSmes .of_discrete
   have eq1b : H[piX | π ∘ S] = H[piX] - H[π ∘ S] := by
@@ -1817,15 +1637,14 @@ lemma multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [MeasurableSing
       ext x
       simp only [comp_apply, Finset.sum_apply, _root_.map_sum, S, g, piX]
     rw [this]
-    apply condEntropy_comp_self (Measurable.prodMk hSmes hpiXmes) .of_discrete
+    apply condEntropy_comp_self (by fun_prop) .of_discrete
   have eq2 : H[⟨S, piX⟩] = H[piX] + H[S | piX] := chain_rule _ hSmes hpiXmes
   have eq3 : D[X; fun _ ↦ hΩ] = H[S] - avg_HX := multiDist_indep _ hmes h_indep
   have eq4 : D[X | fun i ↦ π ∘ X i; fun _ ↦ hΩ] = H[S | piX] - avg_HXpiX := by
     dsimp [S, piX]
     convert! condMultiDist_eq (S := H) hmes _ _
     · exact Fintype.sum_apply _ _
-    · intro i
-      exact Measurable.comp .of_discrete (hmes i)
+    · fun_prop
     set g : G → G × H := fun x ↦ ⟨x, π x⟩
     change iIndepFun (fun i ↦ g ∘ X i) ℙ
     exact h_indep.comp _ fun _ ↦ .of_discrete
@@ -1886,21 +1705,14 @@ lemma cond_multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [Measurabl
       congr
       exact (iIndepFun.meas_iInter h_indep fun _ ↦ mes_of_comap <| .singleton _).symm
     _ = _ := by
-      have hmes : Measurable (π ∘ ∑ i : Fin m, X i) := by
-        apply Measurable.comp .of_discrete
-        convert Finset.measurable_sum (f := X) Finset.univ _ with ω
-        · exact Fintype.sum_apply ω X
-        exact (fun i _ ↦ hX i)
+      have hmes : Measurable (π ∘ ∑ i : Fin m, X i) := by fun_prop
       have hpi_indep : iIndepFun (fun i ↦ ⟨π ∘ X i, Y i⟩) ℙ := by
         set g : G × S → H × S := fun p ↦ ⟨π p.1, p.2⟩
         exact iIndepFun.comp h_indep (fun _ ↦ g) (by fun_prop)
       have hpi_indep' : iIndepFun (fun i ↦ ⟨X i, ⟨π ∘ X i, Y i⟩⟩) ℙ := by
         set g : G × S → G × (H × S) := fun p ↦ ⟨p.1, ⟨π p.1, p.2⟩⟩
         exact iIndepFun.comp h_indep (fun _ ↦ g) (by fun_prop)
-      have hey_mes y : MeasurableSet (E' y) := by
-        apply MeasurableSet.iInter
-        intro i
-        exact MeasurableSet.preimage (.singleton (y i)) (hY i)
+      have hey_mes y : MeasurableSet (E' y) := by measurability
       congr 2
       · rw [condMultiDist_eq' hX _ hpi_indep']
         · rw [← Equiv.sum_comp (Equiv.arrowProdEquivProdArrow _ _ _).symm, Fintype.sum_prod_type,
@@ -1942,12 +1754,8 @@ lemma cond_multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [Measurabl
               intro i
               ext ω
               simp [and_comm]
-            apply MeasurableSet.iInter
-            intro i
-            apply MeasurableSet.preimage (.singleton _)
-            exact Measurable.comp .of_discrete (hX i)
-          · intro i
-            exact Measurable.comp .of_discrete (hX i)
+            measurability
+          · fun_prop
           set g : G → G × H := fun x ↦ ⟨x, π x⟩
           refine iIndepFun.comp ?_ (fun _ ↦ g) fun _ ↦ .of_discrete
           · refine h_indep.cond hY ?_ fun _ ↦ .singleton _
@@ -2009,16 +1817,16 @@ lemma cond_multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [Measurabl
 and for each `d=0, ...,m`, let `π_d : G_m → G_d` be the homomorphism from `G_m` to `G_d` arising
 from this sequence by composition
 (so for instance `π_m` is the identity homomorphism and `π_0` is the zero homomorphism).
-Let `X_[m] = (X_1, ..., X_m)` be a jointly independent tuple of `G_m`-valued random variables.
-Then `D[X_[m]] = ∑ d, D[π_d(X_[m]) ,| , π_(d-1)(X_[m])]`
-` + ∑_{d=1}^{m - 1}, I[∑ i, X_i : π_d(X_[m]) | π_d(∑ i, X_i), π_(d-1})(X_[m])]`. -/
-lemma iter_multiDist_chainRule {m : ℕ}
+Let `X_[k] = (X_1, ..., X_k)` be a jointly independent tuple of `G_m`-valued random variables.
+Then `D[X_[k]] = ∑ d, D[π_d(X_[k]) ,| , π_(d-1)(X_[k])]`
+` + ∑_{d=1}^{m - 1}, I[∑ i, X_i : π_d(X_[k]) | π_d(∑ i, X_i), π_(d-1})(X_[k])]`. -/
+lemma iter_multiDist_chainRule {m k : ℕ}
     {G : Fin (m + 1) → Type*}
     [hG : ∀ i, MeasurableSpace (G i)] [hGs : ∀ i, MeasurableSingletonClass (G i)]
     [∀ i, AddCommGroup (G i)] [hGcount : ∀ i, Fintype (G i)]
     {φ : ∀ i : Fin m, G (i.succ) →+ G i.castSucc} {π : ∀ d, G ⊤ →+ G d}
     (hcomp: ∀ i : Fin m, π i.castSucc = (φ i) ∘ (π i.succ))
-    {Ω : Type*} [hΩ : MeasureSpace Ω] {X : Fin m → Ω → G ⊤}
+    {Ω : Type*} [hΩ : MeasureSpace Ω] {X : Fin k → Ω → G ⊤}
     (hX : ∀ i, Measurable (X i)) (h_indep : iIndepFun X) (n : Fin (m + 1)) :
     D[X | fun i ↦ (π 0) ∘ X i; fun _ ↦ hΩ] = D[X | fun i ↦ (π n) ∘ X i; fun _ ↦ hΩ]
       + ∑ d ∈ Finset.Iio n, (D[fun i ↦ (π (d+1)) ∘ X i | fun i ↦ (π d) ∘ X i; fun _ ↦ hΩ]
@@ -2058,17 +1866,17 @@ lemma iter_multiDist_chainRule {m : ℕ}
   exact Fin.induction zero succ n
 
 /-- Under the preceding hypotheses,
-`D[X_[m]] ≥ ∑ d, D[π_d(X_[m])| π_(d-1})(X_[m])] + I[∑ i, X_i : π_1(X_[m]) | π_1(∑ i, X_i)]`. -/
-lemma iter_multiDist_chainRule' {m : ℕ} (hm : m > 0)
+`D[X_[k]] ≥ ∑ d, D[π_d(X_[k])| π_(d-1})(X_[k])] + I[∑ i, X_i : π_1(X_[k]) | π_1(∑ i, X_i)]`. -/
+lemma iter_multiDist_chainRule' {m k : ℕ} (hm : m > 0)
     {G : Fin (m + 1) → Type*} [hG : ∀ i, MeasurableSpace (G i)]
     [hGs : ∀ i, MeasurableSingletonClass (G i)] [hGa : ∀ i, AddCommGroup (G i)]
     [hGcount : ∀ i, Fintype (G i)] {φ : ∀ i : Fin m, G (i.succ) →+ G i.castSucc}
     {π : ∀ d, G ⊤ →+ G d} (hπ0 : π 0 = 0) (hcomp : ∀ i : Fin m, π i.castSucc = φ i ∘ π i.succ)
-    {Ω : Type*} [hΩ : MeasureSpace Ω] {X : Fin m → Ω → G ⊤}
+    {Ω : Type*} [hΩ : MeasureSpace Ω] {X : Fin k → Ω → G ⊤}
     (hX : ∀ i, Measurable (X i)) (h_indep : iIndepFun X) :
     D[X; fun _ ↦ hΩ] ≥
       ∑ d : Fin m, D[fun i ↦ π d.succ ∘ X i | fun i ↦ π d.castSucc ∘ X i; fun _ ↦ hΩ]
-      + I[∑ i : Fin m, X i : fun ω i ↦ π 1 (X i ω)| π 1 ∘ ∑ i : Fin m, X i] := by
+      + I[∑ i : Fin k, X i : fun ω i ↦ π 1 (X i ω)| π 1 ∘ ∑ i : Fin k, X i] := by
   have : IsProbabilityMeasure (ℙ : Measure Ω) := h_indep.isProbabilityMeasure
   calc
   _ = D[X | fun i ↦ π 0 ∘ X i ; fun _x ↦ hΩ] := by
@@ -2087,8 +1895,8 @@ lemma iter_multiDist_chainRule' {m : ℕ} (hm : m > 0)
       apply le_add_of_nonneg_left (condMultiDist_nonneg _ (fun _ => this) X _ hX)
   _ = ∑ d : Fin m,
       (D[fun i ↦ π d.succ ∘ X i | fun i ↦ π d.castSucc ∘ X i ; fun _ ↦ hΩ] +
-        I[∑ i : Fin m, X i : fun ω i ↦ π d.succ (X i ω)|
-          ⟨π d.succ ∘ ∑ i : Fin m, X i, fun ω i ↦ π d.castSucc (X i ω)⟩]) := by
+        I[∑ i : Fin k, X i : fun ω i ↦ π d.succ (X i ω)|
+          ⟨π d.succ ∘ ∑ i : Fin k, X i, fun ω i ↦ π d.castSucc (X i ω)⟩]) := by
       rw [← Fin.sum_univ_castSucc']
       congr!
       any_goals rw [Fin.coeSucc_eq_succ]
@@ -2101,7 +1909,7 @@ lemma iter_multiDist_chainRule' {m : ℕ} (hm : m > 0)
         I[∑ i', X i' : fun ω i' ↦ π i.succ (X i' ω)|
           ⟨π i.succ ∘ ∑ i', X i', fun ω i' ↦ π i.castSucc (X i' ω)⟩]
       have hf i : 0 ≤ f i := condMutualInfo_nonneg (by fun_prop) (by fun_prop)
-      let F (x : G 1) : G 1 × (Fin m → G 0) := (x, fun _ ↦ 0)
+      let F (x : G 1) : G 1 × (Fin k → G 0) := (x, fun _ ↦ 0)
       calc
         I[∑ i, X i : fun ω i ↦ π 1 (X i ω) | π 1 ∘ ∑ i, X i]
           = I[∑ i, X i : fun ω i ↦ π 1 (X i ω) | F ∘ π 1 ∘ ∑ i, X i] := by
@@ -2210,145 +2018,152 @@ lemma cond_entropy_indep {Ω : Type*} [hΩ : MeasureSpace Ω] {S T U : Type*}
     exact IndepFun.comp (φ := fun x ↦ x.2) (ψ := id) hindep (by fun_prop) (by fun_prop)
   linarith
 
+/-- Adding to the conditioning variables of a conditional multidistance some extra information
+which is independent of everything else does not change the conditional multidistance. -/
+lemma condMultiDist_prod_of_indep [Finite G] {m : ℕ} {Ω : Type*} [hΩ : MeasureSpace Ω]
+    [IsProbabilityMeasure hΩ.volume] {S T : Type*}
+    [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S]
+    [Fintype T] [MeasurableSpace T] [MeasurableSingletonClass T]
+    {X : Fin m → Ω → G} {Y : Fin m → Ω → S} {Z : Fin m → Ω → T}
+    (hX : ∀ i, Measurable (X i)) (hY : ∀ i, Measurable (Y i)) (hZ : ∀ i, Measurable (Z i))
+    (h_indep : iIndepFun (fun i ω ↦ (X i ω, Y i ω, Z i ω)))
+    (h_indep' : IndepFun (fun ω i ↦ (X i ω, Y i ω)) (fun ω i ↦ Z i ω)) :
+    D[X | fun i ω ↦ (Y i ω, Z i ω); fun _ ↦ hΩ] = D[X | Y; fun _ ↦ hΩ] := by
+  rw [condMultiDist_eq hX (by fun_prop) h_indep,
+    condMultiDist_eq hX hY (h_indep.comp (fun _ p ↦ (p.1, p.2.1)) (by fun_prop))]
+  congr 1
+  · let f (p : (Fin m → S) × (Fin m → T)) (i : Fin m) : S × T := (p.1 i, p.2 i)
+    have hf : Injective f := fun p q h ↦ Prod.ext (funext fun i ↦ congr_arg Prod.fst (congrFun h i))
+      (funext fun i ↦ congr_arg Prod.snd (congrFun h i))
+    refine (condEntropy_of_injective' ℙ (by fun_prop)
+      (Y := fun ω ↦ (fun i ↦ Y i ω, fun i ↦ Z i ω)) (by fun_prop) f hf (by fun_prop)).trans ?_
+    exact cond_entropy_indep (by fun_prop) (by fun_prop) (by fun_prop)
+      (h_indep'.comp (φ := fun x ↦ (∑ i, (x i).1, fun i ↦ (x i).2)) (ψ := id) (by fun_prop)
+        (by fun_prop))
+  · congr 1
+    refine Finset.sum_congr rfl fun i _ ↦ cond_entropy_indep (hX i) (hY i) (hZ i) ?_
+    exact h_indep'.comp (φ := fun x : Fin m → G × S ↦ x i) (ψ := fun x : Fin m → T ↦ x i)
+      (measurable_pi_apply i) (measurable_pi_apply i)
+
+variable (G) in
+/-- Auxiliary function for `cor_multiDist_chainRule`: adds together the last two coordinates of a
+tuple of length `i + 1`. -/
+private def chainRuleMergeFun {m : ℕ} (i : Fin (m + 1)) (x : Fin i.succ → G) (j : Fin i) : G :=
+  if j.val + 1 = i then x ⟨i.val - 1, by simp⟩ + x ⟨i.val, by simp⟩
+  else x ⟨j, by have := j.isLt; simp only [Fin.val_succ] at this ⊢; omega⟩
+
+variable (G) in
+/-- `chainRuleMergeFun` as an additive group homomorphism. -/
+private def chainRuleMerge {m : ℕ} (i : Fin (m + 1)) :
+    (Fin i.succ → G) →+ (Fin i.castSucc → G) where
+  toFun x j := chainRuleMergeFun G i x j
+  map_add' x y := by
+    ext ⟨j, hj⟩; by_cases hj' : j + 1 = i <;> simp [hj', chainRuleMergeFun]; abel
+  map_zero' := by ext; simp [chainRuleMergeFun]
+
 set_option backward.isDefEq.respectTransparency false in
-/-- Let `G` be an abelian group and let `m ≥ 2`. Suppose that `X_{i,j}`, `1 ≤ i, j ≤ m`, are
+variable (G) in
+/-- Auxiliary function for `cor_multiDist_chainRule`: keeps the first `d - 1` coordinates of a
+tuple of length `m + 1` and sums the remaining ones. -/
+private def chainRuleProjFun {m : ℕ} (d : Fin (m + 2)) (x : Fin (⊤ : Fin (m + 2)) → G)
+    (i : Fin d) : G :=
+  if i.val + 1 = d then ∑ j ∈ Finset.Ici ⟨d.val - 1, by have := d.isLt; simp; omega⟩, x j
+  else x ⟨i, by have := i.isLt; simp; omega⟩
+
+set_option backward.isDefEq.respectTransparency false in
+variable (G) in
+/-- `chainRuleProjFun` as an additive group homomorphism. -/
+private def chainRuleProj {m : ℕ} (d : Fin (m + 2)) :
+    (Fin (⊤ : Fin (m + 2)) → G) →+ (Fin d → G) where
+  toFun x i := chainRuleProjFun G d x i
+  map_add' x y := by
+    ext i; by_cases hi : i.val + 1 = d <;> simp [hi, chainRuleProjFun, Finset.sum_add_distrib]
+  map_zero' := by ext; simp [chainRuleProjFun]
+
+omit hG [MeasurableSingletonClass G] [Countable G] in
+private lemma chainRuleMerge_apply {m : ℕ} (i : Fin (m + 1)) (x : Fin i.succ → G) :
+    chainRuleMerge G i x = chainRuleMergeFun G i x := rfl
+
+set_option backward.isDefEq.respectTransparency false in
+omit hG [MeasurableSingletonClass G] [Countable G] in
+private lemma chainRuleProj_apply {m : ℕ} (d : Fin (m + 2)) (x : Fin (⊤ : Fin (m + 2)) → G) :
+    chainRuleProj G d x = chainRuleProjFun G d x := rfl
+
+omit hG [MeasurableSingletonClass G] [Countable G] in
+private lemma chainRuleProj_zero {m : ℕ} : chainRuleProj G (m := m) 0 = 0 := by
+  ext _ _ z; exact Fin.elim0 z
+
+set_option backward.isDefEq.respectTransparency false in
+omit hG [MeasurableSingletonClass G] [Countable G] in
+private lemma chainRuleProj_castSucc {m : ℕ} (i : Fin (m + 1)) :
+    chainRuleProj G i.castSucc = chainRuleMerge G i ∘ chainRuleProj G i.succ := by
+  ext x ⟨j, hj⟩
+  simp only [comp_apply, chainRuleProj_apply, chainRuleMerge_apply, chainRuleProjFun,
+    chainRuleMergeFun]
+  simp only [Fin.val_castSucc] at hj
+  by_cases h : j + 1 = i
+  · simp only [h, ↓reduceIte, add_tsub_cancel_right, Fin.val_succ,
+      show (i : ℕ) - 1 + 1 ≠ i + 1 by omega]
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_Ici.2 le_rfl), ite_eq_left_of_eq_true _ _ (by simp)]
+    congr 2
+    ext ⟨k, hk⟩; simp only [Finset.mem_erase, Finset.mem_Ici, ← Fin.val_fin_le, ne_eq, Fin.ext_iff]
+    simp; omega
+  · simp [h]; omega
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Let `G` be an abelian group and let `n ≥ 1`. Suppose that `X_{i,j}`, `1 ≤ i, j ≤ n`, are
 independent `G`-valued random variables. Then
-`I[(∑ i, X_{i,j})_{j=1}^m : (∑ j, X_{i,j})_{i=1}^m | ∑ i j, X_{i,j}]`
+`I[(∑ i, X_{i,j})_{j=1}^n : (∑ j, X_{i,j})_{i=1}^n | ∑ i j, X_{i,j}]`
 is less than
-`∑_{j=1}^{m - 1} (D[(X_{i, j})_{i=1}^m]`
-`- D[(X_{i, j})_{i = 1}^m | (X_{i,j} + ... + X_{i,m})_{i=1}^m])`
-`+ D[(X_{i,m})_{i=1}^m] - D[(∑ j, X_{i,j})_{i=1}^m],`
-where all the multidistances here involve the indexing set `{1, ..., m}`. -/
-lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureSpace Ω)
-    (X : Fin (m + 1) × Fin (m + 1) → Ω → G) (hmes : ∀ i, Measurable (X i)) (h_indep : iIndepFun X)
+`∑_{j=1}^{n - 1} (D[(X_{i, j})_{i=1}^n]`
+`- D[(X_{i, j})_{i = 1}^n | (X_{i,j} + ... + X_{i,n})_{i=1}^n])`
+`+ D[(X_{i,n})_{i=1}^n] - D[(∑ j, X_{i,j})_{i=1}^n],`
+where all the multidistances here involve the indexing set `{1, ..., n}`. -/
+lemma cor_multiDist_chainRule [Fintype G] {n : ℕ} [NeZero n] {Ω : Type*} (hΩ : MeasureSpace Ω)
+    (X : Fin n × Fin n → Ω → G) (hmes : ∀ i, Measurable (X i)) (h_indep : iIndepFun X)
     [IsProbabilityMeasure (ℙ : Measure Ω)] :
-    I[fun ω ↦ (fun j ↦ ∑ i, X ⟨i, j⟩ ω) : fun ω ↦ (fun i ↦ ∑ j, X ⟨i, j⟩ ω) | ∑ p, X p]
-      ≤ ∑ j : Fin m, (D[fun i ↦ X ⟨i, j.castSucc⟩; fun _ ↦ hΩ] - D[fun i ↦ X ⟨i, j.castSucc⟩ |
-        fun i ↦ ∑ k ∈ Finset.Ici j.castSucc, X ⟨i, k⟩; fun _ ↦ hΩ]) +
-          D[fun i ↦ X ⟨i, ⊤⟩; fun _ ↦ hΩ]
-         - D[fun i ↦ ∑ j, X ⟨i, j⟩; fun _ ↦ hΩ] := by
+    I[fun ω ↦ (fun j ↦ ∑ i, X (i, j) ω) : fun ω ↦ (fun i ↦ ∑ j, X (i, j) ω) |
+      fun ω ↦ ∑ i, ∑ j, X (i, j) ω]
+      ≤ ∑ j ∈ .Iio ⊤, (D[fun i ↦ X (i, j); fun _ ↦ hΩ] -
+          D[fun i ↦ X (i, j) | fun i ↦ ∑ k ∈ .Ici j, X (i, k); fun _ ↦ hΩ]) +
+        (D[fun i ↦ X (i, ⊤); fun _ ↦ hΩ] - D[fun i ω ↦ ∑ j, X (i, j) ω; fun _ ↦ hΩ]) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := NeZero.ne n; omega⟩
   let G' : Fin (m + 2) → Type uG := fun i ↦ (Fin i → G)
-  let φ₀ (i : Fin (m + 1)) (x : G' i.succ) (j: Fin i) : G := if j.val+1 = i then
-          x ⟨i.val-1, by simp⟩ + x ⟨i.val, by simp⟩
-        else
-          x ⟨j, by have := j.isLt; simp only [Fin.val_succ] at this ⊢; omega⟩
-  let φ (i : Fin (m + 1)) : G' i.succ →+ G' i.castSucc := {
-      toFun x j := φ₀ i x j
-      map_add' x y :=  by ext ⟨j, hj⟩; by_cases hj' : j + 1 = i <;> simp [hj', φ₀, G']; abel
-      map_zero' := by ext; simp [G', φ₀]
-    }
-  let π₀ (d : Fin (m + 2)) (x : G' ⊤) (i: Fin d) : G := if i.val+1 = d then
-          (∑ j ∈ Finset.Ici ⟨d.val-1, by have := d.isLt; simp; omega⟩, x j)
-        else
-          x ⟨i, by have := i.isLt; simp; omega⟩
-  let π (d : Fin (m + 2)) : G' ⊤ →+ G' d := {
-      toFun x i := π₀ d x i
-      map_add' x y := by
-        ext i; by_cases hi : i.val + 1 = d <;> simp [hi, π₀, G']; simp [←Finset.sum_add_distrib]
-      map_zero' := by ext; simp [G', π₀]
-    }
-  have hπ0: π 0 = 0 := by ext _ _ z; exact Fin.elim0 z
-  have hcomp (i:Fin (m + 1)) : π i.castSucc = φ i ∘ π i.succ := by
-    obtain ⟨i, hi⟩ := i; ext x ⟨j, hj⟩
-    by_cases h: j + 1 = i <;> simp only [Fin.castSucc_mk, Fin.val_top, Nat.add_one_sub_one,
-      AddMonoidHom.coe_mk, ZeroHom.coe_mk, h, ↓reduceIte, Fin.succ_mk, Fin.val_succ,
-      Fin.val_castSucc, Nat.add_right_cancel_iff, add_tsub_cancel_right, comp_apply,
-      right_eq_ite_iff, π, π₀, φ, φ₀]
-    · simp only [show ¬i - 1 = i by omega, ↓reduceIte]
-      convert (Finset.add_sum_erase _ x _).symm using 3
-      · ext ⟨k, hk⟩; simp at h ⊢; omega
-      simp
-    intro h'
-    convert (Finset.sum_singleton x ⟨i,hi⟩).symm using 2
-    · simp [h']
-    ext ⟨k, hk⟩; simp at hj ⊢; omega
+  let φ (i : Fin (m + 1)) : G' i.succ →+ G' i.castSucc := chainRuleMerge G i
+  let π (d : Fin (m + 2)) : G' ⊤ →+ G' d := chainRuleProj G d
+  have hπ0 : π 0 = 0 := chainRuleProj_zero
+  have hπ (d : Fin (m + 2)) (x : G' ⊤) : π d x = chainRuleProjFun G d x := rfl
+  have hcomp (i : Fin (m + 1)) : π i.castSucc = φ i ∘ π i.succ := chainRuleProj_castSucc i
   let X' : Fin (m + 1) → Ω → G' ⊤ := fun i ω j ↦ X (i, j) ω
-  have h_indep': iIndepFun X' := by
-    let S : Fin (m + 1) → Finset (Fin (m + 1) × Fin (m + 1)) := fun i ↦ {p | p.1 = i}
-    let φ : (j:Fin (m + 1)) → ((i: S j) → G) → G' ⊤ := fun j x k ↦ x ⟨(j, k), by simp [S]⟩
-    apply h_indep.finsets_comp S _ hmes φ (by fun_prop)
-    rw [Finset.pairwiseDisjoint_iff]
-    rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-    simp [S] at hij
-    omega
+  have h_indep' : iIndepFun X' := h_indep.rows hmes
   have h1 := iter_multiDist_chainRule' (by linarith) hπ0 hcomp (by fun_prop) h_indep'
-  have h2 :
-      D[X' ; fun _ ↦ hΩ] = D[fun i ↦ X (i, ⊤) ; fun x ↦ hΩ]
-        + ∑ j : Fin m, D[fun i ↦ X ⟨i, j.castSucc⟩; fun _ ↦ hΩ] := calc
-    _ = ∑ j, H[∑ i, X ⟨i, j⟩ ] - (∑ i, ∑ j, H[X ⟨i, j⟩]) / ↑(m + 1) := by
-      rw [multiDist_indep _ (by fun_prop) h_indep']
-      congr
-      · convert iIndepFun.entropy_eq_add _ _ with i _ ω <;> try infer_instance
-        · simp [X']
-        · fun_prop
-        simp only [Fin.val_top, Nat.add_one_sub_one, Finset.sum_apply, X']
-        let S : Fin (m + 1) → Finset (Fin (m + 1) × Fin (m + 1)) := fun i ↦ {p | p.2 = i}
-        let φ : (i:Fin (m + 1)) → ((_: S i) → G) → G := fun i x ↦ ∑ j, x ⟨(j,i), by simp [S]⟩
-        apply h_indep.finsets_comp S _ hmes φ (by fun_prop)
-        rw [Finset.pairwiseDisjoint_iff]
-        rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-        simp [S] at hij
-        omega
-      ext i
-      convert iIndepFun.entropy_eq_add _ _ <;> try infer_instance
-      · fun_prop
-      simp only [Fin.val_top, Nat.add_one_sub_one]
-      let S : Fin (m + 1) → Finset (Fin (m + 1) × Fin (m + 1)) := fun j ↦ {(i,j)}
-      let φ : (j:Fin (m + 1)) → ((_: S j) → G) → G := fun j x ↦ x ⟨(i,j), by simp [S]⟩
-      apply h_indep.finsets_comp S _ hmes φ (by fun_prop)
-      rw [Finset.pairwiseDisjoint_iff]
-      rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-      simp [S] at hij
-      omega
-    _ = ∑ j, (H[∑ i, X ⟨i, j⟩ ] - (∑ i, H[X ⟨i, j⟩]) / ↑(m + 1)) := by
-      rw [Finset.sum_sub_distrib, ←Finset.sum_div, Finset.sum_comm]
-    _ = ∑ j, D[fun i ↦ X ⟨i, j⟩; fun _ ↦ hΩ] := by
-      apply Finset.sum_congr rfl; intro j _
-      symm; apply multiDist_indep <;> try fun_prop
-      let S : Fin (m + 1) → Finset (Fin (m + 1) × Fin (m + 1)) := fun i ↦ {(i,j)}
-      let φ : (i:Fin (m + 1)) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by simp [S]⟩
-      apply h_indep.finsets_comp S _ hmes φ (by fun_prop)
-      rw [Finset.pairwiseDisjoint_iff]
-      rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-      simp [S] at hij
-      omega
-    _ = D[fun i ↦ X (i, ⊤) ; fun x ↦ hΩ] +
-        ∑ j ∈ .Iio (.last _), D[fun i ↦ X ⟨i, j⟩; fun _ ↦ hΩ] := by
-      convert (Finset.add_sum_erase _ _ _).symm using 3
-      · ext ⟨j, hj⟩; simp [Fin.last, Top.top]; omega
-      · infer_instance
-      simp
-    _ = _ := by simp
+  have h2 : D[X' ; fun _ ↦ hΩ] = D[fun i ↦ X (i, .last m) ; fun x ↦ hΩ]
+      + ∑ j : Fin m, D[fun i ↦ X ⟨i, j.castSucc⟩; fun _ ↦ hΩ] :=
+    (multiDist_rows_eq_sum_cols hΩ hmes h_indep).trans <|
+      (Fin.sum_univ_castSucc _).trans (add_comm _ _)
   have h3 : ∑ j : Fin (m + 1), D[fun i ↦ ⇑(π j.succ) ∘ X' i | fun i ↦ ⇑(π j.castSucc) ∘ X' i ;
-    fun x ↦ hΩ] = D[fun i ↦ ∑ j, X ⟨i, j⟩ ; fun x ↦ hΩ] +
+    fun x ↦ hΩ] = D[fun i ω ↦ ∑ j, X ⟨i, j⟩ ω ; fun x ↦ hΩ] +
       ∑ j : Fin m, D[fun i ↦ X ⟨i, j.castSucc⟩ | fun i ↦
         ∑ k ∈ Finset.Ici j.castSucc, X ⟨i, k⟩ ; fun x ↦ hΩ] := calc
-    _ = D[fun i ↦ ∑ j, X ⟨i, j⟩ ; fun x ↦ hΩ] +
+    _ = D[fun i ω ↦ ∑ j, X ⟨i, j⟩ ω ; fun x ↦ hΩ] +
       ∑ j ∈ (Finset.univ.erase 0 : Finset (Fin (m + 1))),
         D[fun i ↦ ⇑(π j.succ) ∘ X' i | fun i ↦ ⇑(π j.castSucc) ∘ X' i ; fun x ↦ hΩ] := by
       convert (Finset.add_sum_erase _ _ _).symm using 2
       · trans D[fun i ↦ ⇑(π (0:Fin (m + 1)).succ) ∘ X' i; fun x ↦ hΩ]
-        · let ι' : G →+ G' (.succ 0) := {
-             toFun x _ := x
-             map_zero' := rfl
-             map_add' x y := rfl
-            }
-          have : Function.Injective ι' := by
-            intro x y hxy
-            simp only [Fin.succ_zero_eq_one, Fin.coe_ofNat_eq_mod, AddMonoidHom.coe_mk,
-              ZeroHom.coe_mk, ι'] at hxy
-            exact congr($hxy ⟨0, by simp⟩)
+        · let ι' : G →+ G' (.succ 0) := { toFun x _ := x, map_zero' := rfl, map_add' _ _ := rfl }
+          have : Function.Injective ι' := fun x y hxy ↦ congr($hxy ⟨0, by simp⟩)
           convert (multiDist_of_hom this hΩ _).symm with i ω
           · ext j
+            simp only [comp_apply, hπ]
             simp only [Fin.val_top, Nat.add_one_sub_one, Fin.succ_zero_eq_one, Fin.coe_ofNat_eq_mod,
               Fin.val_eq_zero, zero_add, Nat.one_mod, ↓reduceIte, tsub_self, Fin.zero_eta,
-              AddMonoidHom.coe_mk, ZeroHom.coe_mk, comp_apply, Finset.sum_apply, G', π, π₀, X', ι']
+              AddMonoidHom.coe_mk, ZeroHom.coe_mk, G', chainRuleProjFun, X', ι']
             simp [← bot_eq_zero]
           fun_prop
         convert (condMultiDist_of_const (fun _ ↦ Fin.elim0) _).symm with i ω <;> try infer_instance
         ext ⟨j, hj⟩; simp at hj
       simp
-    _ = D[fun i ↦ ∑ j, X ⟨i, j⟩ ; fun x ↦ hΩ] + ∑ j : Fin m,
+    _ = D[fun i ω ↦ ∑ j, X ⟨i, j⟩ ω ; fun x ↦ hΩ] + ∑ j : Fin m,
         D[fun i ↦ π j.succ.succ ∘ X' i | fun i ↦ π j.succ.castSucc ∘ X' i ; fun x ↦ hΩ] := by
       congr 1
       convert! Finset.sum_map _ (Fin.succEmb _) _
@@ -2373,12 +2188,13 @@ lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureS
               x ⟨k, by obtain ⟨k, hk⟩ := k; simp at hk h h' ⊢; omega⟩
           convert condMultiDist_of_hom this hΩ _ _ a with i ω
           · ext k
+            simp only [comp_apply, hπ]
             by_cases h:k.val = j+1 <;> by_cases h':k.val = j <;>
               simp only [Fin.val_top, Nat.add_one_sub_one, Fin.val_succ, Nat.add_right_cancel_iff,
-                add_tsub_cancel_right, AddMonoidHom.coe_mk, ZeroHom.coe_mk, comp_apply, h, h',
+                add_tsub_cancel_right, AddMonoidHom.coe_mk, ZeroHom.coe_mk, h, h',
                 ↓reduceIte, Fin.castSucc_succ, Fin.val_castSucc, Fin.val_last, Pi.add_apply,
-                ↓reduceDIte, G', π, π₀, X', ι', a, Nat.left_eq_add, one_ne_zero, add_zero,
-                Fin.val_top, zero_add]
+                ↓reduceDIte, G', chainRuleProjFun, X', ι', a, Nat.left_eq_add, one_ne_zero,
+                add_zero, Fin.val_top, zero_add]
             · omega
             · rw [eq_neg_add_iff_add_eq, add_comm]
               convert Finset.sum_erase_add (a := j.castSucc) _ _ _ using 3
@@ -2387,142 +2203,64 @@ lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureS
             congr
           all_goals intros; fun_prop
         _ = _ := by
-          let S : Fin (m + 1) → Finset (Fin (m + 1) × Fin (m + 1)) := fun i ↦ {p | p.1 = i}
-          have h_disjoint : Set.PairwiseDisjoint .univ S := by
-            rw [Finset.pairwiseDisjoint_iff]
-            rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-            simp [S] at hij
-            grind
-          rw [condMultiDist_eq, condMultiDist_eq] <;> try intros; fun_prop
-          · congr 1
-            · let f (x : Fin (m + 1) → G' j.succ.castSucc) :
-                  ((Fin (m + 1) → G) × (Fin (m + 1) → Fin j.val → G)) :=
-                ⟨fun i ↦ x i ⟨j, by simp⟩, fun i ⟨k, hk⟩ ↦ x i ⟨k, by simp; omega⟩⟩
-              have hf : Function.Injective f := by
-                intro x y hxy
-                simp only [Fin.castSucc_succ, Fin.val_succ, Fin.val_castSucc, Prod.mk.injEq,
-                  f] at hxy
-                ext i ⟨k, hk⟩
-                simp only [Fin.castSucc_succ, Fin.val_succ, Fin.val_castSucc] at hk
-                by_cases hk' : k = j
-                · convert! congrFun hxy.1 i
-                exact congrFun (congrFun hxy.2 i) ⟨k, by omega⟩
-              rw [←condEntropy_of_injective' _ _ _ _ hf _] <;> try fun_prop
-              convert! cond_entropy_indep
-                (Z := fun ω i (k:Fin j) ↦
-                  X (i, ⟨k, by obtain ⟨j,hj⟩ := j; obtain ⟨k, hk⟩ := k; simp at hk ⊢; omega⟩) ω)
-                _ _ _ _ with ω i k ω i <;> try infer_instance
-              all_goals try fun_prop
-              · obtain ⟨k, hk⟩ := k
-                simp [f, π, X', π₀, (show ¬ k = j by omega)]
-              · simp [f, π, X', π₀]; congr
-              set T : Finset (Fin (m + 1) × Fin (m + 1)) := { p | p.2.val ≥ j }
-              set T' : Finset (Fin (m + 1) × Fin (m + 1)) := { p | p.2.val < j }
-              have h_disjoint : Disjoint T T' := by
-                rw [Finset.disjoint_iff_ne]
-                intro ⟨i₁, j₁⟩ h₁ ⟨i₂, j₂⟩ h₂
-                by_contra h
-                simp only [ge_iff_le, Finset.mem_filter, Finset.mem_univ, true_and, Prod.mk.injEq,
-                  T, T'] at h₁ h₂ h
-                rw [h.2] at h₁
-                order
-              let φ (x : T → G) : G × (Fin (m + 1) → G) :=
-                ⟨∑ i, x ⟨(i, j.castSucc), by simp [T]⟩, fun i ↦ ∑ k : Finset.Ici j.castSucc,
-                  x ⟨⟨i, k⟩, by obtain ⟨k,hk⟩ := k; simpa [T, Fin.le_def] using hk⟩⟩
-              let φ' (x : T' → G) (i : Fin (m + 1)) (k : Fin j) : G :=
-                x ⟨(i, k.castLE (by obtain ⟨j, hj⟩ := j; simp; omega)), by
-                  obtain ⟨k, hk⟩ := k; simpa [T'] using hk⟩
-              convert! h_indep.finsets_comp' h_disjoint hmes (show Measurable φ by fun_prop)
-                (show Measurable φ' by fun_prop) using 1
-              ext ω i <;>
-              simp only [Fin.castSucc_succ, Fin.val_succ, Fin.val_castSucc, Fin.val_top,
-                Nat.add_one_sub_one, Nat.add_right_cancel_iff, add_tsub_cancel_right,
-                AddMonoidHom.coe_mk, ZeroHom.coe_mk, comp_apply, ↓reduceIte, Finset.univ_eq_attach,
-                f, π, π₀, X', φ]
-              exact (Finset.sum_attach _ _).symm
-            congr 2; ext i
-            let f (x : G' j.succ.castSucc) : G × (Fin j → G) :=
-              ⟨x ⟨j, by simp⟩, fun ⟨k, hk⟩ ↦ x ⟨k, by simp; omega⟩⟩
-            have hf : Function.Injective f := by
-              intro x y hxy
-              simp only [Fin.castSucc_succ, Fin.val_succ, Fin.val_castSucc, Prod.mk.injEq, f] at hxy
-              ext ⟨k, hk⟩
-              simp only [Fin.castSucc_succ, Fin.val_succ, Fin.val_castSucc] at hk
-              by_cases hk' : k = j
-              · convert! hxy.1
-              exact congrFun hxy.2 ⟨k, by omega⟩
-            rw [←condEntropy_of_injective' _ _ _ _ hf _] <;> try fun_prop
-            convert! cond_entropy_indep
-              (Z := fun ω (k:Fin j) ↦
-                X (i, ⟨k, by obtain ⟨j,hj⟩ := j; obtain ⟨k, hk⟩ := k; simp at hk ⊢; omega⟩) ω)
-              _ _ _ _ with ω k ω <;> try infer_instance
-            all_goals try fun_prop
-            · obtain ⟨k, hk⟩ := k
-              simp [f, π, X', π₀, (show ¬ k = j by omega)]
-            · simp [f, π, X', π₀]; congr
-            let T : Finset (Fin (m + 1) × Fin (m + 1)) := {p | p.1 = i ∧ p.2.val ≥ j}
-            let T' : Finset (Fin (m + 1) × Fin (m + 1)) := {p | p.1 = i ∧ p.2.val < j}
-            have h_disjoint' : Disjoint T T' := by
-              rw [Finset.disjoint_iff_ne]
-              intro ⟨i₁, j₁⟩ h₁ ⟨i₂, j₂⟩ h₂
-              by_contra h
-              simp only [ge_iff_le, Finset.mem_filter, Finset.mem_univ, true_and, Prod.mk.injEq, T,
-                T'] at h₁ h₂ h
-              rw [h.2] at h₁
-              replace h₁ := h₁.2; replace h₂ := h₂.2; order
-            let φ (x : T → G) : G × G :=
-            (x ⟨(i, j.castSucc), by simp [T]⟩,
-                ∑ k : Finset.Ici j.castSucc, x ⟨⟨i, k⟩, by
-                  obtain ⟨k, hk⟩ := k; simpa [T, Fin.le_def] using hk⟩)
-            let φ' (x : T' → G) (k : Fin j.val) : G :=
-              x ⟨⟨i, k.castLE (by obtain ⟨j, hj⟩ := j; simp; omega)⟩, by
-                obtain ⟨k, hk⟩ := k; simpa [T'] using hk⟩
-            convert! h_indep.finsets_comp' h_disjoint' hmes (show Measurable φ by fun_prop)
-              (show Measurable φ' by fun_prop) using 1
-            ext ω <;>
-              simp only [Fin.castSucc_succ, Fin.val_succ, Fin.val_castSucc, Fin.val_top,
-                Nat.add_one_sub_one, Nat.add_right_cancel_iff, add_tsub_cancel_right,
-                AddMonoidHom.coe_mk, ZeroHom.coe_mk, comp_apply, ↓reduceIte, Finset.univ_eq_attach,
-                f, π, π₀, X', φ]
-            exact (Finset.sum_attach _ _).symm
-          · let φ (i : Fin (m + 1)) (x : S i → G) : G × G :=
-              ⟨x ⟨(i, j.castSucc), by simp [S]⟩, ∑ k ∈ .Ici j.castSucc, x ⟨(i, k), by simp [S]⟩⟩
-            convert h_indep.finsets_comp S h_disjoint hmes φ (by fun_prop) with i ω; simp
-          · let φ (i : Fin (m + 1)) (x : S i → G) : G × (G' j.succ.castSucc) :=
-              ⟨x ⟨(i,j.castSucc), by simp [S]⟩, π j.succ.castSucc fun k ↦ x ⟨(i, k), by simp [S]⟩⟩
-            exact h_indep.finsets_comp S h_disjoint hmes φ (by fun_prop)
+          have hj : (j : ℕ) ≤ m + 1 := by omega
+          let g (x : Fin (j + 1) → G) : G × (Fin j → G) := (x (Fin.last j), Fin.init x)
+          have hg : Injective g := fun x y h ↦ by
+            rw [← Fin.snoc_init_self x, ← Fin.snoc_init_self y]
+            simp only [Prod.mk.injEq, g] at h; rw [h.1, h.2]
+          refine (condMultiDist_of_inj (fun _ ↦ hΩ) _ (fun i ↦ π j.succ.castSucc ∘ X' i)
+            hg).symm.trans ?_
+          convert condMultiDist_prod_of_indep (X := fun i ↦ X (i, j.castSucc))
+            (Y := fun i ↦ ∑ k ∈ .Ici j.castSucc, X (i, k))
+            (Z := fun i ω (k : Fin j) ↦ X (i, k.castLE hj) ω) (by fun_prop) (by fun_prop)
+            (by fun_prop) ?_ ?_ using 1
+          · congr 1; ext i ω
+            · simp only [comp_apply, hπ]
+              simp [g, chainRuleProjFun, X']; rfl
+            · simp only [comp_apply, hπ]
+              rename_i k; simp [g, chainRuleProjFun, X', Fin.init, k.isLt.ne]; rfl
+          · convert (h_indep.rows hmes).comp (fun _ x ↦ (x j.castSucc, ∑ k ∈ .Ici j.castSucc, x k,
+              fun k : Fin j ↦ x (k.castLE hj))) (by fun_prop) with i ω <;> first | rfl | simp
+          · convert (h_indep.cols hmes).finsets_comp' (S := .Ici j.castSucc) (S' := .Iio j.castSucc)
+              (Finset.disjoint_left.2 fun k h h' ↦ by simp at h h'; order) (by fun_prop)
+              (φ := fun x (i : Fin (m + 1)) ↦
+                (x ⟨j.castSucc, by simp⟩ i, ∑ k : Finset.Ici j.castSucc, x k i))
+              (φ' := fun x i (k : Fin j) ↦ x ⟨k.castLE hj, by simp [Fin.lt_def]⟩ i) (by fun_prop)
+              (by fun_prop) using 1
+            ext ω i
+            · simp
+            · simpa using (Finset.sum_attach _ (fun k ↦ X (i, k) ω)).symm
   have h4 :
       I[∑ i, X' i : fun ω i ↦ (π 1) (X' i ω)|⇑(π 1) ∘ ∑ i, X' i]
         = I[fun ω j ↦ ∑ i, X ⟨i, j⟩ ω : fun ω i ↦ ∑ j, X ⟨i, j⟩ ω|∑ p, X p] := by
     let f : (Fin (m + 1) → G) → (G' ⊤) := fun x ⟨i, hi⟩ ↦ x ⟨i, by simpa using hi⟩
     have hf : Function.Injective f := by intro x y hxy; simpa [f] using hxy
     let g : (Fin (m + 1) → G) → (Fin (m + 1) → G' 1) := fun x i j ↦ x i
-    have hg : Function.Injective g := by
-      intro x y hxy
-      ext i
-      simp only [Fin.coe_ofNat_eq_mod, g] at hxy
-      exact congr($hxy i ⟨0, by simp⟩)
+    have hg : Function.Injective g := fun x y hxy ↦ funext fun i ↦ congr($hxy i ⟨0, by simp⟩)
     let h : G → G' 1 := fun x j ↦ x
-    have hh : Function.Injective h := by
-      intro x y hxy; simp only [Fin.coe_ofNat_eq_mod, h] at hxy; exact congr($hxy ⟨0, by simp⟩)
+    have hh : Function.Injective h := fun x y hxy ↦ congr($hxy ⟨0, by simp⟩)
     convert! condMutualInfo_of_inj' _ _ _ _ hf hg hh with ω i ω i <;> try infer_instance
     · ext _
       simp only [Fin.val_top, Nat.add_one_sub_one, Fin.coe_ofNat_eq_mod, Fin.val_eq_zero,
-        zero_add, Nat.one_mod, ↓reduceIte, tsub_self, Fin.zero_eta, AddMonoidHom.coe_mk,
-        ZeroHom.coe_mk, comp_apply, π, π₀, X', g]
+        zero_add, Nat.one_mod, ↓reduceIte, tsub_self, Fin.zero_eta,
+        comp_apply, hπ, chainRuleProjFun, X', g]
       congr!
       ext j; simp
     · ext ω _
       simp only [Fin.val_top, Nat.add_one_sub_one, Fin.coe_ofNat_eq_mod, Fin.val_eq_zero, zero_add,
-        Nat.one_mod, ↓reduceIte, tsub_self, Fin.zero_eta, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
-        comp_apply, Finset.sum_apply, π, π₀, X', h]
+        Nat.one_mod, ↓reduceIte, tsub_self, Fin.zero_eta,
+        comp_apply, Finset.sum_apply, hπ, chainRuleProjFun, X', h]
       convert (Finset.sum_product_right _ _ _).symm with i _ j _
       · rfl
       ext ⟨i, j⟩; simp
     · rw [← Finset.sum.eq_1, Finset.sum_apply, Finset.sum_apply]
     · rw [← Finset.sum.eq_1]; fun_prop
     all_goals fun_prop
-  rw [Finset.sum_sub_distrib]
+  have h6 : I[fun ω j ↦ ∑ i, X (i, j) ω : fun ω i ↦ ∑ j, X (i, j) ω | fun ω ↦ ∑ i, ∑ j, X (i, j) ω]
+      = I[fun ω j ↦ ∑ i, X (i, j) ω : fun ω i ↦ ∑ j, X (i, j) ω | ∑ p, X p] := by
+    congr 1; ext ω; simp [Fintype.sum_prod_type]
+  rw [Fin.top_eq_last, Fin.Iio_last_eq_map, Finset.sum_map]
+  simp only [Fin.coe_castSuccEmb, Finset.sum_sub_distrib]
   linarith
 
 end multiDistance_chainRule
