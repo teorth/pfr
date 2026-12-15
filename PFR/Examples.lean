@@ -110,6 +110,8 @@ open MeasureTheory ProbabilityTheory
 
 variable {Ω : Type*} [MeasureSpace Ω] [IsProbabilityMeasure (ℙ : Measure Ω)]
 
+-- `notation3` generates a docstring that triggers a Verso suggestion outside of Mathlib.
+set_option doc.verso.suggestions false in
 /-- The probability measure ℙ, but taking values in the reals. Can be more convenient than
 ENNReal-valued measures if one wishes to use operations such as subtraction. -/
 local notation3 "ℙᵣ" => (ℙ : Measure Ω).real
