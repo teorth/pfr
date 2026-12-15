@@ -162,7 +162,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     _ ≤ Nat.card G / (2 ^ 4 * K ^ 2 * #(c ×ˢ H₁).toFinite.toFinset) := ?_
     _ = (2 ^ 4)⁻¹ * (K ^ 2)⁻¹ * ↑(#A) / ↑(#cH₁) := by rw [hA, ← mul_inv, inv_mul_eq_div, div_div]
     _ ≤ _ := hch
-  have := (c ×ˢ H₁).toFinite.toFinset_nonempty.2 (hc.prod H₁.nonempty)
+  have := ((c ×ˢ H₁).toFinite.toFinset_nonempty.2 (hc.prod H₁.nonempty)).card_pos
   gcongr
   calc
     (#(c ×ˢ H₁).toFinite.toFinset : ℝ)
