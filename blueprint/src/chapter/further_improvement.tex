@@ -62,7 +62,7 @@ Now let $G$ be an additive group.
 For each $z$, $D_{KL}(X+z\Vert Y+z)=D_{KL}(X\Vert Y)$ by \Cref{kl-div-inj}. Then apply \Cref{kl-div-convex} with $w_z=\mathbf{P}(Z=z)$.
 \end{proof}
 
-\begin{definition}[Conditional Kullback--Leibler divergence]\label{ckl-div}  \uses{kl-div}\leanok
+\begin{definition}[Conditional Kullback--Leibler divergence]\label{ckl-div}\uses{kl-div}\lean{condKLDiv}\leanok
   If $X,Y,Z$ are random variables, with $X,Z$ defined on the same sample space, we define
 $$ D_{KL}(X|Z \Vert  Y) := \sum_z \mathbf{P}(Z=z) D_{KL}( (X|Z=z) \Vert  Y).$$
 \end{definition}
@@ -91,7 +91,7 @@ Let $G$ be an additive group, and let $A$ be a non-empty subset of $G$.
 \begin{definition}[Rho plus]\label{rhoplus-def}\lean{rhoPlus}\uses{rhominus-def}\leanok  For any $G$-valued random variable $X$, we define $\rho^+(X) := \rho^-(X) + \bbH(X) - \bbH(U_A)$.
 \end{definition}
 
-\begin{lemma}[Rho minus non-negative]\label{rhominus-nonneg}\label{rhoMinus_nonneg}\uses{rhominus-def}\leanok  We have $\rho^-(X) \geq 0$.
+\begin{lemma}[Rho minus non-negative]\label{rhominus-nonneg}\lean{rhoMinus_nonneg}\uses{rhominus-def}\leanok  We have $\rho^-(X) \geq 0$.
 \end{lemma}
 
 \begin{proof}\leanok \uses{Conditional-Gibbs} Clear from Lemma \ref{Conditional-Gibbs}.
@@ -118,7 +118,7 @@ Let $G$ be an additive group, and let $A$ be a non-empty subset of $G$.
 \begin{definition}[Rho functional]\label{rho-def}\lean{rho}\uses{rhoplus-def}\leanok  We define $\rho(X) := (\rho^+(X) + \rho^-(X))/2$.
 \end{definition}
 
-\begin{lemma}\label{rho-init}\label{rho_of_uniform}\uses{rho-def}\leanok  We have $\rho(U_A) = 0$.
+\begin{lemma}\label{rho-init}\lean{rho_of_uniform}\uses{rho-def}\leanok  We have $\rho(U_A) = 0$.
 \end{lemma}
 
 \begin{proof}\leanok \uses{rhominus-nonneg} $\rho^-(U_A)\le 0$ by the choice $T=0$. The claim then follows from \Cref{rhominus-nonneg}.
