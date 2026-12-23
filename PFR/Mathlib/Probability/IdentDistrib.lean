@@ -51,7 +51,8 @@ lemma IdentDistrib.snd_id
   exact identDistrib_id_right measurable_snd.aemeasurable
 
 /-- If `(f, h)` is distributed like `(g, φ ∘ g)`, then `h = φ ∘ f` almost everywhere. -/
-lemma IdentDistrib.ae_eq_comp_of_prodMk [DiscreteMeasurableSpace (γ × δ)] {h : α → δ}
+lemma IdentDistrib.ae_eq_comp_of_prodMk [Countable (γ × δ)]
+    [MeasurableSingletonClass (γ × δ)] {h : α → δ}
     {φ : γ → δ} (hfg : IdentDistrib (fun a ↦ (f a, h a)) (fun b ↦ (g b, φ (g b))) μ ν) :
     h =ᵐ[μ] φ ∘ f :=
   hfg.symm.ae_snd (p := fun x ↦ x.2 = φ x.1) .of_discrete (.of_forall fun _ ↦ rfl)

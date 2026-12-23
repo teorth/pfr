@@ -119,7 +119,7 @@ lemma IsUniform.measureReal_preimage_of_nmem (h : IsUniform H X μ) {s : S} (hs 
     μ.real (X ⁻¹' {s}) = 0 := by
   rw [measureReal_def, h.measure_preimage_of_nmem hs, ENNReal.toReal_zero]
 
-variable [MeasurableSpace S] [DiscreteMeasurableSpace S]
+variable [MeasurableSpace S] [MeasurableSingletonClass S]
 
 /-- A "unit test" for the definition of uniform distribution. -/
 lemma IsUniform.measure_preimage_of_mem
@@ -128,7 +128,7 @@ lemma IsUniform.measure_preimage_of_mem
     μ (X ⁻¹' {s}) = μ univ / Nat.card H := by
   have B : μ univ = (Nat.card H) * μ (X ⁻¹' {s}) := calc
     μ univ = μ (X ⁻¹' Hᶜ) + μ (X ⁻¹' H) := by
-      rw [← measure_union (disjoint_compl_left.preimage _) (hX .of_discrete)]
+      rw [← measure_union (disjoint_compl_left.preimage _) (hX H.measurableSet)]
       simp
     _ = μ (X ⁻¹' H) := by rw [h.measure_preimage_compl, zero_add]
     _ = ∑ x ∈ H, μ (X ⁻¹' {x}) := by
@@ -138,7 +138,7 @@ lemma IsUniform.measure_preimage_of_mem
         apply Disjoint.preimage
         simp [hyz]
       · intro y _hy
-        exact hX .of_discrete
+        exact hX (.singleton y)
     _ = ∑ _x ∈ H, μ (X ⁻¹' {s}) :=
       Finset.sum_congr rfl fun x hx ↦ h.eq_of_mem (by simpa using hx) hs
     _ = H.card * μ (X ⁻¹' {s}) := by simp
@@ -167,7 +167,7 @@ lemma IsUniform.measure_preimage {H : Finset S} (h : IsUniform H X μ) (hX : Mea
     (H' : Set S) : μ (X ⁻¹' H') = (μ univ) * (Nat.card (H' ∩ H : Set S)) / Nat.card H := calc
   _ = μ (X ⁻¹' (H' ∩ H) ∪ X ⁻¹' (H' \ H)) := by simp
   _ = μ (X ⁻¹' (H' ∩ H)) + μ (X ⁻¹' (H' \ H)) :=
-    measure_union (Disjoint.preimage X disjoint_inf_sdiff) (by measurability)
+    measure_union' (Disjoint.preimage X disjoint_inf_sdiff) (hX (toFinite _).measurableSet)
   _ = μ (X ⁻¹' (H' ∩ H).toFinite.toFinset) := by
     simp [Set.sdiff_eq_compl_inter, measure_mono_null inter_subset_left h.measure_preimage_compl,
       -preimage_compl]
@@ -190,12 +190,15 @@ lemma IsUniform.nonempty_preimage_of_mem [NeZero μ] {H : Finset S} (h : IsUnifo
   rewrite [h.measure_preimage_of_mem hX hs]
   simp [NeZero.ne]
 
+omit [MeasurableSingletonClass S] in
 lemma IsUniform.full_measure (h : IsUniform H X μ) (hX : Measurable X) :
     (μ.map X) H = μ Set.univ := by
-    rw [Measure.map_apply hX (by measurability)]
-    refine measure_eq_measure_of_null_sdiff (subset_univ _) ?h_nulldiff
-    convert h.measure_preimage_compl
-    ext ω; simp
+    refine le_antisymm ?_ ?_
+    · rw [← preimage_univ (f := X), ← Measure.map_apply hX .univ]
+      exact measure_mono (subset_univ _)
+    · refine le_trans ?_ (Measure.le_map_apply hX.aemeasurable _)
+      refine (measure_univ_le_add_compl (X ⁻¹' H)).trans_eq ?_
+      rw [← preimage_compl, h.measure_preimage_compl, add_zero]
 
 /-- A copy of a uniform random variable is also uniform. -/
 lemma IsUniform.of_identDistrib {Ω' : Type*} [MeasurableSpace Ω'] (h : IsUniform H X μ)
@@ -214,10 +217,11 @@ lemma IsUniform.measure_preimage_ne_zero {H : Finset S} [NeZero μ] (h : IsUnifo
     (hX : Measurable X) {H' : Set S} (h' : (H' ∩ H).Nonempty) : μ (X ⁻¹' H') ≠ 0 := by
   simpa [h.measure_preimage hX H', NeZero.ne, Set.ncard_eq_zero (H.finite_toSet.inter_of_right _)]
 
+omit [MeasurableSingletonClass S] in
 /-- If $X$ is uniform w.r.t. $\mu$ on $H$, then $X$ is uniform w.r.t. $\mu$ conditioned by
 $H'$ on $H' \cap H$. -/
-lemma IsUniform.restrict {H : Set S} (h : IsUniform H X μ) (hX : Measurable X) (H' : Set S) :
-    IsUniform (H' ∩ H) X (μ[|X ⁻¹' H']) where
+lemma IsUniform.restrict {H : Set S} (h : IsUniform H X μ) (hX : Measurable X) {H' : Set S}
+    (hH' : MeasurableSet H') : IsUniform (H' ∩ H) X (μ[|X ⁻¹' H']) where
   eq_of_mem := fun x hx y hy ↦ by
     simp only [cond, smul_apply, smul_eq_mul]
     rw [μ.restrict_eq_self (preimage_mono (singleton_subset_iff.mpr hx.1)),
@@ -233,7 +237,7 @@ lemma IsUniform.restrict {H : Set S} (h : IsUniform H X μ) (hX : Measurable X) 
       _ = 0 := by
         simp only [cond, smul_apply, smul_eq_mul]
         rw [add_zero, Set.preimage_compl, Measure.restrict_apply <|
-          MeasurableSet.compl (measurableSet_preimage hX .of_discrete),
+          MeasurableSet.compl (measurableSet_preimage hX hH'),
           compl_inter_self, measure_empty, mul_zero]
 
 lemma IdentDistrib.of_isUniform {Ω' : Type*} [MeasurableSpace Ω'] {μ' : Measure Ω'}

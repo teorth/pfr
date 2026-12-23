@@ -19,7 +19,7 @@ universe uG
 section
 
 variable {G : Type uG} [AddCommGroup G] [Finite G] [hGm : MeasurableSpace G]
-  [DiscreteMeasurableSpace G] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+  [MeasurableSingletonClass G] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   {X Y Z : Ω → G} {A : Finset G}
 
 /-- The set of possible values of $D_{KL}(X \Vert U_A + T)$, where $U_A$ is uniform on $A$ and
@@ -408,7 +408,7 @@ lemma rhoPlus_eq_of_identDistrib {Ω' : Type*} [MeasurableSpace Ω'] {X' : Ω' �
     (h : IdentDistrib X X' μ μ') : ρ⁺[X ; μ # A] = ρ⁺[X' ; μ' # A] := by
   simp [rhoPlus, rhoMinus_eq_of_identDistrib h, h.entropy_congr]
 
-omit [MeasurableSpace G] [DiscreteMeasurableSpace G] in
+omit [MeasurableSpace G] [MeasurableSingletonClass G] in
 lemma bddAbove_card_inter_add {A H : Set G} :
     BddAbove {Nat.card (A ∩ (t +ᵥ H) : Set G) | t : G} := by
   refine ⟨Nat.card A, fun k hk ↦ ?_⟩
@@ -416,7 +416,7 @@ lemma bddAbove_card_inter_add {A H : Set G} :
   rcases hk with ⟨t, rfl⟩
   exact Nat.card_mono (toFinite _) inter_subset_left
 
-omit [MeasurableSpace G] [DiscreteMeasurableSpace G] in
+omit [MeasurableSpace G] [MeasurableSingletonClass G] in
 lemma exists_mem_card_inter_add (H : AddSubgroup G) {A : Set G} (hA : A.Nonempty) :
     ∃ k > 0, k ∈ {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G} := by
   rcases hA with ⟨t, ht⟩
@@ -427,7 +427,7 @@ lemma exists_mem_card_inter_add (H : AddSubgroup G) {A : Set G} (hA : A.Nonempty
   refine ⟨Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G), Nat.card_pos, ?_⟩
   simp only [mem_ofPred_eq, exists_apply_eq_apply]
 
-omit [MeasurableSpace G] [DiscreteMeasurableSpace G] in
+omit [MeasurableSpace G] [MeasurableSingletonClass G] in
 lemma exists_card_inter_add_eq_sSup (H : AddSubgroup G) {A : Set G} (hA : A.Nonempty) :
     ∃ t : G, (Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G)
         = sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G})
@@ -500,7 +500,7 @@ private lemma le_rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
     have : ∑ x : G, ((Measure.map T ℙ).real {x}) = 1 := by simp
     rw [← this, add_comm, h_indep.symm.real_map_add_eq_sum hUA hT, Finset.sum_mul]
     simp_rw [
-     map_measureReal_apply hUA (DiscreteMeasurableSpace.forall_measurableSet _),
+     map_measureReal_apply hUA (Set.toFinite _).measurableSet,
       hUA_unif.measureReal_preimage hUA]
     simp only [probReal_univ, singleton_add, image_add_left, neg_neg, one_mul,
       Nat.card_eq_fintype_card, Fintype.card_coe, ge_iff_le, H']
@@ -873,7 +873,7 @@ lemma condRho_of_translate {S : Type*}
     ρ[fun ω ↦ X ω + s | Y ; μ # A] = ρ[X | Y ; μ # A] := by
   simp [condRho, rho_of_translate hX hA]
 
-omit [Finite G] [DiscreteMeasurableSpace G] in
+omit [Finite G] [MeasurableSingletonClass G] in
 variable (X) in
 /-- If $f$ is injective, then $\rho(X|f(Y))=\rho(X|Y)$. -/
 lemma condRho_of_injective {S T : Type*}
@@ -963,7 +963,7 @@ lemma condRhoPlus_le [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace S]
     sub_add_cancel, ge_iff_le]
   linarith
 
-omit [Finite G] [DiscreteMeasurableSpace G] in
+omit [Finite G] [MeasurableSingletonClass G] in
 lemma condRho_eq {S : Type*} [Finite S] {Z : Ω → S} :
     ρ[X | Z ; μ # A] = (ρ⁻[X | Z ; μ # A] + ρ⁺[X | Z ; μ # A]) / 2 := by
   cases nonempty_fintype S
@@ -979,7 +979,7 @@ lemma condRho_le [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace S]
   rw [condRho_eq, rho]
   linarith [condRhoMinus_le hX hZ hA (μ := μ), condRhoPlus_le hX hZ hA (μ := μ)]
 
-omit [Finite G] [DiscreteMeasurableSpace G] in
+omit [Finite G] [MeasurableSingletonClass G] in
 lemma condRho_prod_eq_sum [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace S]
     [Fintype S] [MeasurableSingletonClass S]
     {Z T : Ω → S} (hZ : Measurable Z) (hT : Measurable T) :
@@ -1108,7 +1108,7 @@ end
 section phiMinimizer
 
 variable {G : Type uG} [AddCommGroup G] [Finite G] [hGm : MeasurableSpace G]
-  [DiscreteMeasurableSpace G] {Ω : Type*} [MeasureSpace Ω] {X Y Z : Ω → G} {A : Finset G}
+  [MeasurableSingletonClass G] {Ω : Type*} [MeasureSpace Ω] {X Y Z : Ω → G} {A : Finset G}
 
 /-- Given $G$-valued random variables $X,Y$, define
 $$ \phi[X;Y] := d[X;Y] + \eta(\rho(X) + \rho(Y))$$. -/
@@ -1912,7 +1912,7 @@ variable {G : Type uG} [AddCommGroup G] [Finite G] [Module (ZMod 2) G]
 
 /-- For any random variables $Y_1,Y_2$, there exist a subgroup $H$ such that
   $$ 2\rho(U_H) \leq \rho(Y_1) + \rho(Y_2) + 8 d[Y_1;Y_2].$$ -/
-theorem rho_PFR_conjecture [MeasurableSpace G] [DiscreteMeasurableSpace G]
+theorem rho_PFR_conjecture [MeasurableSpace G] [MeasurableSingletonClass G]
     (Y₁ Y₂ : Ω → G) (hY₁ : Measurable Y₁) (hY₂ : Measurable Y₂) (A : Finset G) (hA : A.Nonempty) :
     ∃ (H : Submodule (ZMod 2) G) (Ω' : Type uG) (mΩ' : MeasureSpace Ω') (U : Ω' → G),
     IsProbabilityMeasure (ℙ : Measure Ω') ∧ Measurable U ∧

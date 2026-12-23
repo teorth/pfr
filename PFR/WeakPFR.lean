@@ -497,7 +497,8 @@ lemma single_fibres {G H Ω Ω' : Type*}
         rw [Set.inter_comm, Set.Finite.coe_toFinset]
         exact .of_subtype
       have h_μ_unif : IsUniform (A_ x) UA μx ∧ IsUniform (B_ y) UB μy := by
-        have : _ ∧ _ := ⟨hUA.restrict hUA' (φ.toFun ⁻¹' {x}), hUB.restrict hUB' (φ.toFun ⁻¹' {y})⟩
+        have : _ ∧ _ := ⟨hUA.restrict hUA' (H' := φ.toFun ⁻¹' {x}) .of_discrete,
+          hUB.restrict hUB' (H' := φ.toFun ⁻¹' {y}) .of_discrete⟩
         rwa [Set.inter_comm _ A, Set.inter_comm _ B] at this
       rw [setRuzsaDist_eq_rdist h_μ_unif.1 h_μ_unif.2 hUA' hUB', Set.preimage_comp,
         Set.preimage_comp, hUA_coe.measureReal_preimage hUA', hUB_coe.measureReal_preimage hUB']
@@ -611,12 +612,12 @@ lemma third_iso {G : Type*} [AddCommGroup G] {G₂ : AddSubgroup G} (H' : AddSub
   exact ⟨(quotientAddEquivOfEq h2).trans <| quotientQuotientEquivQuotient _ _ h1,
     quotientQuotientEquivQuotientAux_mk_mk _ _ h1⟩
 
-lemma single {Ω : Type*} [MeasurableSpace Ω] [DiscreteMeasurableSpace Ω] (μ : Measure Ω)
+lemma single {Ω : Type*} [MeasurableSpace Ω] [MeasurableSingletonClass Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {A : Set Ω} {z : Ω} (hA : μ.real A = 1) (hz : 0 < μ.real {z}) :
     z ∈ A := by
   contrapose! hz
   have : Disjoint {z} A := by simp [hz]
-  replace this := measureReal_union (μ := μ) this MeasurableSet.of_discrete
+  replace this := measureReal_union' (μ := μ) this (.singleton z)
   simp only [singleton_union, hA] at this
   simpa [this] using measureReal_mono (μ := μ) (show insert z A ⊆ Set.univ by simp)
 
