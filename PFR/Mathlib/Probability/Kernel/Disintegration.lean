@@ -22,14 +22,14 @@ open scoped ENNReal NNReal Topology ProbabilityTheory
 namespace ProbabilityTheory
 
 variable {Ω S T U : Type*} [mΩ : MeasurableSpace Ω]
-  [Countable S] [MeasurableSpace S] [DiscreteMeasurableSpace S]
+  [Countable S] [MeasurableSpace S] [MeasurableSingletonClass S]
   [MeasurableSpace T] [MeasurableSpace U]
 
 namespace Kernel
 
 section condKernel
 
-variable [Countable U] [Nonempty U] [DiscreteMeasurableSpace U]
+variable [Countable U] [Nonempty U] [MeasurableSingletonClass U]
 
 /-
 /-- Kernel such that `κ : Kernel T (S × U)` is equal to `(fst κ) ⊗ₖ (condKernel κ)`. -/
@@ -110,7 +110,7 @@ lemma disintegration (κ : Kernel T (S × U)) [IsFiniteKernel κ] :
   · refine fun _ ↦ (measurable_fst (.singleton _)).inter ?_
     exact measurable_prodMk_left.comp measurable_snd hs
 
-variable [Countable T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
+variable [Countable T] [MeasurableSingletonClass T]
 
 lemma condKernel_compProd_ae_eq
     (κ : Kernel T S) [IsFiniteKernel κ]
@@ -152,7 +152,7 @@ lemma ae_eq_condKernel_of_compProd_eq (κ : Kernel T (S × U)) [IsFiniteKernel �
   exact (condKernel_compProd_ae_eq _ _ _).symm
 
 lemma condKernel_map_prodMk_left {V : Type*} [Nonempty V] [MeasurableSpace V]
-    [DiscreteMeasurableSpace V] [Countable V]
+    [MeasurableSingletonClass V] [Countable V]
     (κ : Kernel T (S × U)) [IsMarkovKernel κ] (μ : Measure T)
     (f : S × U → V) :
     condKernel (map κ (fun p ↦ (p.1, f p)))
@@ -208,7 +208,7 @@ end Kernel
 section condDistrib
 
 variable [MeasurableSingletonClass T]
-variable [Countable U] [DiscreteMeasurableSpace U]
+variable [Countable U] [MeasurableSingletonClass U]
 
 variable {X : Ω → S} {Y : Ω → T} {Z : Ω → U}
 
@@ -241,6 +241,7 @@ lemma condDistrib_ae_eq [Nonempty S] (hX : Measurable X) (hY : Measurable Y) (μ
 
 variable [Nonempty T]
 
+omit [Countable U] in
 lemma condDistrib_fst_of_ne_zero [Nonempty S]
     (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (μ : Measure Ω) [IsFiniteMeasure μ]
     (u : U) (hu : μ (Z ⁻¹' {u}) ≠ 0) :
@@ -261,6 +262,7 @@ lemma condDistrib_fst_ae_eq [Nonempty S] (hX : Measurable X) (hY : Measurable Y)
   rw [condDistrib_fst_of_ne_zero hX hY hZ]
   rwa [Measure.map_apply hZ (.singleton _)] at hx
 
+omit [Countable U] in
 lemma condDistrib_snd_of_ne_zero [Nonempty S]
     (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
     (μ : Measure Ω) [IsFiniteMeasure μ] (u : U) (hu : μ (Z ⁻¹' {u}) ≠ 0) :

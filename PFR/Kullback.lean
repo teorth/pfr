@@ -146,8 +146,8 @@ lemma KLDiv_of_convex [Finite G]
   simp_rw [mul_assoc, ← Finset.mul_sum, KLDiv_eq_sum]
 
 /-- If $f:G \to H$ is an injection, then $D_{KL}(f(X)\Vert f(Y)) = D_{KL}(X\Vert Y)$. -/
-lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [DiscreteMeasurableSpace G]
-    [MeasurableSingletonClass H] {f : G → H}
+lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [Countable G]
+    [MeasurableSingletonClass G] [MeasurableSingletonClass H] {f : G → H}
     (hf : Function.Injective f) (hX : Measurable X) (hY : Measurable Y) :
     KL[f ∘ X ; μ # f ∘ Y ; μ'] = KL[X ; μ # Y ; μ'] := by
   simp only [KLDiv]
@@ -182,7 +182,7 @@ lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [DiscreteMeasurableSpace
     simp only [Set.mem_preimage, Function.comp_apply, Set.mem_singleton_iff] at hz
     exact Set.mem_range.2 ⟨X z, hz⟩
 
-lemma KLDiv_add_const [AddCommGroup G] [DiscreteMeasurableSpace G]
+lemma KLDiv_add_const [AddCommGroup G] [Countable G] [MeasurableSingletonClass G]
     {X : Ω → G} {Y : Ω' → G} (hX : Measurable X) (hY : Measurable Y) (s : G) :
     KL[(fun ω ↦ X ω + s) ; μ # (fun ω ↦ Y ω + s) ; μ'] = KL[X ; μ # Y ; μ'] :=
   KLDiv_of_comp_inj (f := fun g ↦ g + s) (add_left_injective s) hX hY
@@ -195,11 +195,11 @@ open scoped Pointwise
 random variables are independent.
 Probably already available somewhere in some form, but I couldn't locate it. -/
 lemma ProbabilityTheory.IndepFun.map_add_eq_sum
-    [Fintype G] [AddCommGroup G] [DiscreteMeasurableSpace G]
+    [Fintype G] [AddCommGroup G] [MeasurableSingletonClass G]
     {X Z : Ω → G} (h_indep : IndepFun X Z μ)
     (hX : Measurable X) (hZ : Measurable Z) (S : Set G) :
     μ.map (X + Z) S = ∑ s, μ.map Z {s} * μ.map X ({-s} + S) := by
-  rw [Measure.map_apply (by fun_prop) (DiscreteMeasurableSpace.forall_measurableSet S)]
+  rw [Measure.map_apply (by fun_prop) (S.toFinite.measurableSet)]
   have : (X + Z) ⁻¹' S = ⋃ s, X ⁻¹' ({-s} + S) ∩ Z ⁻¹' {s} := by
     apply Subset.antisymm
     · intro y hy
@@ -219,19 +219,19 @@ lemma ProbabilityTheory.IndepFun.map_add_eq_sum
     rw [← ha, ← hb] at hij
     exact hij rfl
   · intro i
-    exact (hX (DiscreteMeasurableSpace.forall_measurableSet _)).inter
+    exact (hX (Set.toFinite _).measurableSet).inter
       (hZ (measurableSet_singleton _))
   congr with i
-  rw [h_indep.measure_inter_preimage_eq_mul _ _ (DiscreteMeasurableSpace.forall_measurableSet _)
+  rw [h_indep.measure_inter_preimage_eq_mul _ _ (Set.toFinite _).measurableSet
     (measurableSet_singleton _), mul_comm,
     Measure.map_apply hZ (measurableSet_singleton _),
-    Measure.map_apply hX (DiscreteMeasurableSpace.forall_measurableSet _)]
+    Measure.map_apply hX (Set.toFinite _).measurableSet]
 
 /-- The distribution of `X + Z` is the convolution of the distributions of `Z` and `X` when these
 random variables are independent.
 Probably already available somewhere in some form, but I couldn't locate it. -/
 lemma ProbabilityTheory.IndepFun.map_add_singleton_eq_sum
-    [Fintype G] [AddCommGroup G] [DiscreteMeasurableSpace G]
+    [Fintype G] [AddCommGroup G] [MeasurableSingletonClass G]
     {X Z : Ω → G} (h_indep : IndepFun X Z μ)
     (hX : Measurable X) (hZ : Measurable Z) (x : G) :
     μ.map (X + Z) {x} = ∑ s, μ.map Z {s} * μ.map X {x - s} := by
@@ -242,7 +242,7 @@ lemma ProbabilityTheory.IndepFun.map_add_singleton_eq_sum
   abel
 
 lemma ProbabilityTheory.IndepFun.real_map_add_eq_sum [IsFiniteMeasure μ]
-    [Fintype G] [AddCommGroup G] [DiscreteMeasurableSpace G]
+    [Fintype G] [AddCommGroup G] [MeasurableSingletonClass G]
     {X Z : Ω → G} (h_indep : IndepFun X Z μ)
     (hX : Measurable X) (hZ : Measurable Z) (S : Set G) :
     (μ.map (X + Z)).real S = ∑ s, (μ.map Z).real {s} * (μ.map X).real ({-s} + S) := by
@@ -252,7 +252,7 @@ lemma ProbabilityTheory.IndepFun.real_map_add_eq_sum [IsFiniteMeasure μ]
   rfl
 
 lemma ProbabilityTheory.IndepFun.real_map_add_singleton_eq_sum
-    [Fintype G] [AddCommGroup G] [DiscreteMeasurableSpace G] [IsFiniteMeasure μ]
+    [Fintype G] [AddCommGroup G] [MeasurableSingletonClass G] [IsFiniteMeasure μ]
     {X Z : Ω → G} (h_indep : IndepFun X Z μ)
     (hX : Measurable X) (hZ : Measurable Z) (x : G) :
     (μ.map (X + Z)).real {x} = ∑ s, (μ.map Z).real {s} * (μ.map X).real {x - s} := by
@@ -263,7 +263,7 @@ lemma ProbabilityTheory.IndepFun.real_map_add_singleton_eq_sum
   · intro a ha
     finiteness
 
-lemma absolutelyContinuous_add_of_indep [Finite G] [AddCommGroup G] [DiscreteMeasurableSpace G]
+lemma absolutelyContinuous_add_of_indep [Finite G] [AddCommGroup G] [MeasurableSingletonClass G]
     {X Y Z : Ω → G} (h_indep : IndepFun (⟨X, Y⟩) Z μ) (hX : Measurable X) (hY : Measurable Y)
     (hZ : Measurable Z)
     (habs : ∀ x, μ.map Y {x} = 0 → μ.map X {x} = 0) :
@@ -281,7 +281,7 @@ lemma absolutelyContinuous_add_of_indep [Finite G] [AddCommGroup G] [DiscreteMea
 
 /-- If $X, Y, Z$ are independent $G$-valued random variables, then
   $$D_{KL}(X+Z\Vert Y+Z) \leq D_{KL}(X\Vert Y).$$ -/
-lemma KLDiv_add_le_KLDiv_of_indep [Finite G] [AddCommGroup G] [DiscreteMeasurableSpace G]
+lemma KLDiv_add_le_KLDiv_of_indep [Finite G] [AddCommGroup G] [MeasurableSingletonClass G]
     {X Y Z : Ω → G} [IsZeroOrProbabilityMeasure μ]
     (h_indep : IndepFun (⟨X, Y⟩) Z μ)
     (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
@@ -409,7 +409,7 @@ lemma condKLDiv_nonneg {S : Type*} [MeasurableSingletonClass G] [Finite G]
   exact cond_absolutelyContinuous habs
 
 lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G]
-    [DiscreteMeasurableSpace G] [IsFiniteMeasure μ]
+    [MeasurableSingletonClass G] [IsFiniteMeasure μ]
     {α : Type*} {l : Filter α} {ν : α → ProbabilityMeasure G} {ν' : ProbabilityMeasure G}
     (h : Tendsto ν l (𝓝 ν')) (habs : ∀ x, ν' {x} = 0 → μ.map X {x} = 0) :
     Tendsto (fun n ↦ KL[X ; μ # id ; ν n]) l (𝓝 (KL[X ; μ # id ; ν'])) := by
@@ -435,7 +435,7 @@ lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G
   exact (ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal _ _).1 h g
 
 lemma tendsto_KLDiv_id_left [TopologicalSpace G] [DiscreteTopology G] [Finite G]
-    [DiscreteMeasurableSpace G] {Y : Ω → G} {μ : Measure Ω}
+    [MeasurableSingletonClass G] {Y : Ω → G} {μ : Measure Ω}
     {α : Type*} {l : Filter α} {ν : α → ProbabilityMeasure G} {ν' : ProbabilityMeasure G}
     (h : Tendsto ν l (𝓝 ν')) :
     Tendsto (fun n ↦ KL[id ; ν n # Y ; μ]) l (𝓝 (KL[id ; ν' # Y ; μ])) := by

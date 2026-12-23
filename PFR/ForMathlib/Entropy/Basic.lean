@@ -85,15 +85,15 @@ lemma entropy_le_log_card [Fintype S] [MeasurableSingletonClass S]
 
 /-- Entropy is at most the logarithm of the cardinality of a set in which X almost surely takes
 values in. -/
-lemma entropy_le_log_card_of_mem [DiscreteMeasurableSpace S]
+lemma entropy_le_log_card_of_mem [MeasurableSingletonClass S]
     {A : Finset S} {μ : Measure Ω} {X : Ω → S}
     (hX : Measurable X) (h : ∀ᵐ ω ∂μ, X ω ∈ A) :
     H[X ; μ] ≤ log A.card :=
-  measureEntropy_le_log_card_of_mem _ <| by rwa [Measure.map_apply hX .of_discrete]
+  measureEntropy_le_log_card_of_mem _ <| by rwa [Measure.map_apply hX A.measurableSet.compl]
 
 /-- Entropy is at most the logarithm of the cardinality of a set in which X almost surely takes
 values in. -/
-lemma entropy_le_log_card_of_mem_finite [DiscreteMeasurableSpace S]
+lemma entropy_le_log_card_of_mem_finite [MeasurableSingletonClass S]
     {A : Set S} {μ : Measure Ω} {X : Ω → S}
     (hA : A.Finite) (hX : Measurable X) (h : ∀ᵐ ω ∂μ, X ω ∈ A) :
     H[X ; μ] ≤ log (Nat.card A) := by
@@ -176,7 +176,7 @@ open Set
 open Function
 
 /-- If `X` is uniformly distributed on `H`, then `H[X] = log |H|`. -/
-lemma IsUniform.entropy_eq [DiscreteMeasurableSpace S] {H : Finset S} {X : Ω → S} {μ : Measure Ω}
+lemma IsUniform.entropy_eq [MeasurableSingletonClass S] {H : Finset S} {X : Ω → S} {μ : Measure Ω}
     [IsProbabilityMeasure μ] (hX : IsUniform H X μ) (hX' : Measurable X) :
     H[X ; μ] = log (Nat.card H) := by
   have (t : S) : negMulLog ((μ.map X).real {t}) = (μ.map X).real {t} * log (Nat.card H) := by
@@ -190,7 +190,7 @@ lemma IsUniform.entropy_eq [DiscreteMeasurableSpace S] {H : Finset S} {X : Ω �
   exact hX.measure_preimage_compl
 
 /-- Variant of `IsUniform.entropy_congr` where `H` is a finite `Set` rather than `Finset`. -/
-lemma IsUniform.entropy_eq' [DiscreteMeasurableSpace S]
+lemma IsUniform.entropy_eq' [MeasurableSingletonClass S]
     {A : Set S} (hA : A.Finite) {X : Ω → S} {μ : Measure Ω} [IsProbabilityMeasure μ]
     (hX : IsUniform A X μ) (hX' : Measurable X) : H[X ; μ] = log A.ncard := by
   have : IsUniform hA.toFinset X μ := by simpa using hX
