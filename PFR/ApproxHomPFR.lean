@@ -272,7 +272,7 @@ theorem card_of_slice [Finite G] (A : Set G) :
     _ ≥ (Nat.card A-1) * (Nat.card G) := by
       simp only [sum_const, smul_eq_mul, ge_iff_le, Nat.card_eq_card_toFinset]
       gcongr
-      exact Finset.pred_card_le_card_erase
+      exact Finset.card_sub_one_le_card_erase
     _ = Nat.card G * (Nat.card A-1)  := by ring
   by_contra! h2
   replace h2 :
@@ -302,11 +302,7 @@ theorem approx_hom_pfr' [Finite G] (f : G → G') (K : ℝ) (hK : K > 0)
     _ ≤ (Nat.card ↑A - 1:ℕ) := by norm_cast; convert Int.le_natCast_sub _ _; norm_cast
     _ ≤ 2 * Nat.card ↑{x | x ∈ A ∧ φ' x = 1} := by norm_cast
     _ ≤ _ := by
-      rw [mul_comm]; gcongr
-      apply Nat.card_mono
+      rw [mul_comm, Nat.card_coe_set_eq, Nat.card_coe_set_eq]
+      gcongr
       · apply Set.toFinite
-      intro x
-      simp only [Set.mem_ofPred_eq, AddMonoidHom.add_apply, AddMonoidHom.coe_mk,
-        ZeroHom.coe_mk, and_imp, A, φ'c]
-      intro h1 h2
-      simp [h1, h2]
+      simp +contextual [A, φ'c]
