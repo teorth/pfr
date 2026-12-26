@@ -52,8 +52,9 @@ jobs:
         with:
           fetch-depth: 0 # Fetch all history for all branches and tags
 
-      - name: Copy README.md to website/index.md
-        run: cp README.md website/index.md
+      - name: Append README.md to website/index.md
+        # Append rather than overwrite: `index.md` contains the front matter and MathJax setup
+        run: cat README.md >> website/index.md
 
       - name: Build and lint the project
         id: build-lean
