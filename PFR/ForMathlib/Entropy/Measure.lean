@@ -59,21 +59,23 @@ class FiniteSupport (μ : Measure S := by volume_tac) : Prop where
 
 /-- A set on which a measure with finite support is supported. -/
 noncomputable
-def _root_.MeasureTheory.Measure.support (μ : Measure S) [hμ : FiniteSupport μ] : Finset S :=
+def _root_.MeasureTheory.Measure.finsupport (μ : Measure S) [hμ : FiniteSupport μ] : Finset S :=
   hμ.finite.choose.filter (μ {·} ≠ 0)
 
-lemma measure_compl_support (μ : Measure S) [hμ : FiniteSupport μ] : μ μ.supportᶜ = 0 := by
+lemma measure_compl_finsupport (μ : Measure S) [hμ : FiniteSupport μ] :
+    μ μ.finsupportᶜ = 0 := by
   let A := hμ.finite.choose
-  have : (μ.support : Set S)ᶜ ⊆ (A : Set S)ᶜ ∪ ⋃ x ∈ A.filter (μ {·} = 0), {x} := by
+  have : (μ.finsupport : Set S)ᶜ ⊆
+      (A : Set S)ᶜ ∪ ⋃ x ∈ A.filter (μ {·} = 0), {x} := by
     intro z hz
-    simp only [Measure.support, ne_eq, Finset.coe_filter, mem_compl_iff, mem_ofPred_eq, not_and,
+    simp only [Measure.finsupport, ne_eq, Finset.coe_filter, mem_compl_iff, mem_ofPred_eq, not_and,
       Decidable.not_not] at hz
     by_cases h'z : z ∈ A
     · simp [hz h'z, h'z]
     · simp [h'z]
   apply le_antisymm ?_ bot_le
-  calc μ (μ.support : Set S)ᶜ ≤ μ ((A : Set S)ᶜ ∪ ⋃ x ∈ A.filter (μ {·} = 0), {x}) :=
-    measure_mono this
+  calc μ (μ.finsupport : Set S)ᶜ
+  _ ≤ μ ((A : Set S)ᶜ ∪ ⋃ x ∈ A.filter (μ {·} = 0), {x}) := measure_mono this
   _ ≤ μ (Aᶜ) + ∑ x ∈ A.filter (μ {·} = 0), μ {x} := by
     apply (measure_union_le _ _).trans
     gcongr
@@ -85,16 +87,16 @@ lemma measure_compl_support (μ : Measure S) [hμ : FiniteSupport μ] : μ μ.su
       exact hx.2.le
   _ = 0 := by simp
 
-lemma ae_mem_support (μ : Measure S) [FiniteSupport μ] : ∀ᵐ x ∂μ, x ∈ μ.support :=
-  measure_compl_support _
+lemma ae_mem_finsupport (μ : Measure S) [FiniteSupport μ] : ∀ᵐ x ∂μ, x ∈ μ.finsupport :=
+  measure_compl_finsupport _
 
-@[simp] lemma mem_support {μ : Measure S} [hμ : FiniteSupport μ] {x : S} :
-    x ∈ μ.support ↔ μ {x} ≠ 0 := by
+@[simp] lemma mem_finsupport {μ : Measure S} [hμ : FiniteSupport μ] {x : S} :
+    x ∈ μ.finsupport ↔ μ {x} ≠ 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · simp only [Measure.support, ne_eq, Finset.mem_filter] at h
+  · simp only [Measure.finsupport, ne_eq, Finset.mem_filter] at h
     exact h.2
   · contrapose h
-    exact measure_mono_null (by simpa using h) (measure_compl_support μ)
+    exact measure_mono_null (by simpa using h) (measure_compl_finsupport μ)
 
 instance finiteSupport_zero : FiniteSupport (0 : Measure S) where
   finite := ⟨(∅ : Finset S), by simp⟩
@@ -110,7 +112,7 @@ instance finiteSupport_of_fintype {μ : Measure S} [Finite S] : FiniteSupport μ
   simp
 
 instance finiteSupport_of_mul {μ : Measure S} [FiniteSupport μ] (c : ℝ≥0∞) :
-    FiniteSupport (c • μ) := ⟨μ.support, Measure.ae_smul_measure (ae_mem_support _) _⟩
+    FiniteSupport (c • μ) := ⟨μ.finsupport, Measure.ae_smul_measure (ae_mem_finsupport _) _⟩
 
 section
 
@@ -120,9 +122,9 @@ lemma finiteSupport_of_comp
     {μ : Measure Ω} [FiniteSupport μ] {X : Ω → S} (hX : Measurable X) :
     FiniteSupport (μ.map X) := by
   classical
-  use Finset.image X μ.support
+  use Finset.image X μ.finsupport
   rw [ae_map_iff hX.aemeasurable (by exact (Finset.finite_toSet _).measurableSet)]
-  filter_upwards [ae_mem_support _] using fun _ ↦ Finset.mem_image_of_mem _
+  filter_upwards [ae_mem_finsupport _] using fun _ ↦ Finset.mem_image_of_mem _
 
 instance finiteSupport_of_dirac (x : S) : FiniteSupport (Measure.dirac x) := ⟨{x}, by simp⟩
 
@@ -153,21 +155,22 @@ instance finiteSupport_of_finiteRange {μ : Measure Ω} {X : Ω → S} [hX' : Fi
 instance finiteSupport_of_prod {μ : Measure S} [FiniteSupport μ] {ν : Measure T} [SigmaFinite ν]
     [FiniteSupport ν] :
     FiniteSupport (μ.prod ν) := by
-  use μ.support ×ˢ ν.support
-  exact Measure.prod_of_full_measure_finset (measure_compl_support μ) (measure_compl_support ν)
+  use μ.finsupport ×ˢ ν.finsupport
+  exact Measure.prod_of_full_measure_finset (measure_compl_finsupport μ)
+    (measure_compl_finsupport ν)
 
 /-- Every function is integrable against a finite measure with finite support. -/
 lemma integrable_of_finiteSupport (μ : Measure S) [FiniteSupport μ]
     {β : Type*} [NormedAddCommGroup β] [IsFiniteMeasure μ]
     {f : S → β} : Integrable f μ := by
-  have h : IntegrableOn f (μ.support : Set S) μ := IntegrableOn.finset
-  rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem (ae_mem_support μ)] at h
+  have h : IntegrableOn f (μ.finsupport : Set S) μ := IntegrableOn.finset
+  rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem (ae_mem_finsupport μ)] at h
 
 lemma integral_congr_finiteSupport {μ : Measure Ω} {G : Type*}
     [NormedAddCommGroup G] [NormedSpace ℝ G] {f g : Ω → G} [FiniteSupport μ]
     (hfg : ∀ x, μ {x} ≠ 0 → f x = g x) : ∫ x, f x ∂μ = ∫ x, g x ∂μ := by
-  refine integral_congr_ae <| measure_mono_null ?_ <| measure_compl_support μ
-  exact fun x hx hx' ↦ hx <| hfg _ <| mem_support.1 hx'
+  refine integral_congr_ae <| measure_mono_null ?_ <| measure_compl_finsupport μ
+  exact fun x hx hx' ↦ hx <| hfg _ <| mem_finsupport.1 hx'
 
 /-- This generalizes Measure.ext_iff_singleton ∈ MeasureReal -/
 theorem Measure.ext_iff_singleton_finiteSupport
@@ -177,10 +180,10 @@ theorem Measure.ext_iff_singleton_finiteSupport
   constructor
   · rintro rfl
     simp
-  · let A1 := μ1.support
-    have hA1 := measure_compl_support μ1
-    let A2 := μ2.support
-    have hA2 := measure_compl_support μ2
+  · let A1 := μ1.finsupport
+    have hA1 := measure_compl_finsupport μ1
+    let A2 := μ2.finsupport
+    have hA2 := measure_compl_finsupport μ2
     intro h
     ext s
     have h1 : μ1 s = μ1 (s ∩ (A1 ∪ A2)) := by
@@ -459,10 +462,10 @@ lemma measureEntropy_comap_equiv (μ : Measure T) (f : S ≃ᵐ T) : Hm[μ.comap
 lemma measureEntropy_prod {μ : Measure S} {ν : Measure T} [FiniteSupport μ] [FiniteSupport ν]
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] [MeasurableSingletonClass T] :
     Hm[μ.prod ν] = Hm[μ] + Hm[ν] := by
-  let A := μ.support
-  have hA := measure_compl_support μ
-  let B := ν.support
-  have hB := measure_compl_support ν
+  let A := μ.finsupport
+  have hA := measure_compl_finsupport μ
+  let B := ν.finsupport
+  have hB := measure_compl_finsupport ν
   have hC : (μ.prod ν) (A ×ˢ B : Finset (S × T))ᶜ = 0 := by
     have : ((A ×ˢ B : Finset (S × T)) : Set (S × T))ᶜ
       = ((A : Set S)ᶜ ×ˢ Set.univ) ∪ (Set.univ ×ˢ (B : Set T)ᶜ) := by ext ⟨a, b⟩; simp; tauto
@@ -572,8 +575,8 @@ lemma measureMutualInfo_nonneg_aux {μ : Measure (S × U)} [FiniteSupport μ]
     (Im[μ] = 0 ↔ ∀ p, μ.real {p} = (μ.map Prod.fst).real {p.1} * (μ.map Prod.snd).real {p.2}) := by
   rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
   · simp
-  let E := μ.support
-  have hE := measure_compl_support μ
+  let E := μ.finsupport
+  have hE := measure_compl_finsupport μ
   classical
   set E1 : Finset S := Finset.image Prod.fst E
   set E2 : Finset U := Finset.image Prod.snd E
@@ -582,10 +585,10 @@ lemma measureMutualInfo_nonneg_aux {μ : Measure (S × U)} [FiniteSupport μ]
     intro ⟨s, u⟩
     contrapose
     intro h
-    simp only [mem_compl_iff, SetLike.mem_coe, mem_support, ne_eq, Decidable.not_not,
+    simp only [mem_compl_iff, SetLike.mem_coe, mem_finsupport, ne_eq, Decidable.not_not,
       Finset.coe_product, mem_prod, not_and, Classical.not_imp] at h ⊢
     simp only [Finset.mem_image, Prod.exists, exists_and_right, exists_eq_right, E1, E, E2,
-      mem_support]
+      mem_finsupport]
     constructor
     · use u
     · use s
@@ -593,11 +596,11 @@ lemma measureMutualInfo_nonneg_aux {μ : Measure (S × U)} [FiniteSupport μ]
     rw [Measure.map_apply measurable_fst (MeasurableSet.compl (Finset.measurableSet E1))]
     refine measure_mono_null ?_ hE
     intro ⟨s, u⟩
-    simp only [preimage_compl, mem_compl_iff, mem_preimage, SetLike.mem_coe, mem_support, ne_eq,
+    simp only [preimage_compl, mem_compl_iff, mem_preimage, SetLike.mem_coe, mem_finsupport, ne_eq,
       Decidable.not_not]
     contrapose!
     simp only [Finset.mem_image, Prod.exists, exists_and_right, exists_eq_right, E1, E,
-      mem_support]
+      mem_finsupport]
     intro h; use u
   have hE1' : (μ.map Prod.fst).real E1 = 1 := by
     rw [prob_compl_eq_zero_iff E1.measurableSet] at hE1
@@ -608,10 +611,10 @@ lemma measureMutualInfo_nonneg_aux {μ : Measure (S × U)} [FiniteSupport μ]
     rw [Measure.map_apply measurable_snd (MeasurableSet.compl (Finset.measurableSet E2))]
     refine measure_mono_null ?_ hE
     intro ⟨s, u⟩
-    simp only [preimage_compl, mem_compl_iff, mem_preimage, SetLike.mem_coe, mem_support, ne_eq,
+    simp only [preimage_compl, mem_compl_iff, mem_preimage, SetLike.mem_coe, mem_finsupport, ne_eq,
       Decidable.not_not]
     contrapose!
-    simp only [Finset.mem_image, Prod.exists, exists_eq_right, E2, E, mem_support]
+    simp only [Finset.mem_image, Prod.exists, exists_eq_right, E2, E, mem_finsupport]
     intro h; use s
   have hE2' : (μ.map Prod.snd).real E2 = 1 := by
     rw [prob_compl_eq_zero_iff E2.measurableSet] at hE2
@@ -634,7 +637,7 @@ lemma measureMutualInfo_nonneg_aux {μ : Measure (S × U)} [FiniteSupport μ]
       · refine measure_mono_null ?_ hE
         rintro ⟨s, u⟩ ⟨rfl, h2⟩
         contrapose h2
-        simp only [mem_compl_iff, SetLike.mem_coe, mem_support, ne_eq, Decidable.not_not,
+        simp only [mem_compl_iff, SetLike.mem_coe, mem_finsupport, ne_eq, Decidable.not_not,
           Finset.mem_image, Prod.exists, exists_eq_right, iUnion_exists, mem_iUnion,
           mem_singleton_iff, Prod.mk.injEq, true_and, exists_prop, exists_and_right,
           exists_eq_right', E2, E] at h2 ⊢
@@ -651,7 +654,7 @@ lemma measureMutualInfo_nonneg_aux {μ : Measure (S × U)} [FiniteSupport μ]
       · refine measure_mono_null ?_ hE
         rintro ⟨s, u⟩ ⟨rfl, h2⟩
         contrapose h2
-        simp only [mem_compl_iff, SetLike.mem_coe, mem_support, ne_eq, Decidable.not_not,
+        simp only [mem_compl_iff, SetLike.mem_coe, mem_finsupport, ne_eq, Decidable.not_not,
           Finset.mem_image, Prod.exists, exists_and_right, exists_eq_right, iUnion_exists,
           mem_iUnion, mem_singleton_iff, Prod.mk.injEq, and_true, exists_prop, exists_eq_right', E1,
           E] at h2 ⊢

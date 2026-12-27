@@ -64,8 +64,8 @@ lemma entropy_const (ν : Measure S) (μ : Measure T) :
 lemma finiteKernelSupport_of_const (ν : Measure S) [FiniteSupport ν] :
     FiniteKernelSupport (Kernel.const T ν) := by
   intro t
-  use ν.support
-  simp [measure_compl_support ν]
+  use ν.finsupport
+  simp [measure_compl_finsupport ν]
 
 /-- Composing a finitely supported measure with a finitely supported kernel gives a finitely
 supported kernel. -/
@@ -73,12 +73,12 @@ lemma finiteSupport_of_compProd' [MeasurableSingletonClass S] [MeasurableSinglet
     {μ : Measure T} [IsFiniteMeasure μ] {κ : Kernel T S}
     [IsZeroOrMarkovKernel κ] [FiniteSupport μ] (hκ : FiniteKernelSupport κ) :
     FiniteSupport (μ ⊗ₘ κ) := by
-  let A := μ.support
-  have hA := measure_compl_support μ
+  let A := μ.finsupport
+  have hA := measure_compl_finsupport μ
   rcases (local_support_of_finiteKernelSupport hκ A) with ⟨B, hB⟩
   use A ×ˢ B
   rw [Measure.ae_compProd_iff (by exact (Finset.finite_toSet _).measurableSet)]
-  filter_upwards [ae_mem_support μ] with t ht
+  filter_upwards [ae_mem_finsupport μ] with t ht
   filter_upwards [hB t ht] with s hs
   exact Finset.mk_mem_product ht hs
 
@@ -177,8 +177,8 @@ lemma FiniteSupport.comap_equiv [MeasurableSingletonClass T]
     {μ : Measure T} (f : T' ≃ᵐ T) [FiniteSupport μ] :
     FiniteSupport (μ.comap f) := by
   classical
-  let A := μ.support
-  have hA := measure_compl_support μ
+  let A := μ.finsupport
+  have hA := measure_compl_finsupport μ
   refine ⟨Finset.image f.symm A, ?_⟩
   change (Measure.comap (⇑f) μ) (A.image f.symm)ᶜ = 0
   rwa [Finset.coe_image, ← Set.image_compl_eq (MeasurableEquiv.bijective f.symm),
@@ -216,9 +216,9 @@ lemma entropy_compProd_aux [MeasurableSingletonClass S] [MeasurableSingletonClas
       + μ[fun t ↦ Hk[comap η (Prod.mk t) measurable_prodMk_left, (κ t)]] := by
   rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
   · simp
-  let A := μ.support
+  let A := μ.finsupport
   have hsum (F : T → ℝ) : ∫ (t : T), F t ∂μ = ∑ t ∈ A, (μ.real {t}) * (F t) := by
-    rw [integral_eq_setIntegral (ae_mem_support μ), setIntegral_finset _ .finset]
+    rw [integral_eq_setIntegral (ae_mem_finsupport μ), setIntegral_finset _ .finset]
     congr with t ht
   simp_rw [entropy, hsum, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
