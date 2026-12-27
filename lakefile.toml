@@ -22,12 +22,11 @@ git = "https://github.com/PatrickMassot/checkdecls.git"
 [[require]]
 name = "AddCombi"
 git = "https://github.com/leanprover-community/add-combi.git"
-rev = "v4.38.0-rc2"
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.38.0-rc2"
+rev = "d2686569a7d0d5ca44363542c6426a988443c157"
 
 [[lean_lib]]
 name = "PFR"
