@@ -123,7 +123,7 @@ variable [MeasurableSingletonClass T]
 lemma mutualInfo_nonneg' {κ : Kernel T (S × U)} {μ : Measure T} [IsFiniteMeasure μ]
     [FiniteSupport μ] (hκ : FiniteKernelSupport κ) :
     0 ≤ Ik[κ, μ] := by
-  simp_rw [mutualInfo, entropy, integral_eq_setIntegral (ae_mem_finsupport μ),
+  simp_rw [mutualInfo, entropy, integral_eq_setIntegral (ae_mem_finSupport μ),
     setIntegral_finset _ .finset, smul_eq_mul]
   rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   simp_rw [← mul_add, ← mul_sub, fst_apply, snd_apply]
