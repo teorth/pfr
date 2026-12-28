@@ -5,7 +5,6 @@ import PFR.EntropyPFR
 import PFR.Examples
 import PFR.Fibring
 import PFR.FirstEstimate
-import PFR.ForMathlib.AffineSpaceDim
 import PFR.ForMathlib.ConditionalIndependence
 import PFR.ForMathlib.Entropy.Basic
 import PFR.ForMathlib.Entropy.Group
@@ -36,7 +35,6 @@ import PFR.Mathlib.Data.Set.Card
 import PFR.Mathlib.Data.Set.Insert
 import PFR.Mathlib.Data.ZMod.Basic
 import PFR.Mathlib.LinearAlgebra.Basis.VectorSpace
-import PFR.Mathlib.LinearAlgebra.Dimension.Finrank
 import PFR.Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 import PFR.Mathlib.LinearAlgebra.Quotient.Basic
 import PFR.Mathlib.MeasureTheory.Constructions.Pi

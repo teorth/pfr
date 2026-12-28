@@ -66,7 +66,7 @@ theorem weak_pfr_int {G : Type*} [AddCommGroup G] [Module.Free ℤ G] [Module.Fi
     ∃ A' ⊆ A, K ^ (-34 : ℝ) * Nat.card A ≤ Nat.card A' ∧
       (Module.finrank ℤ (vectorSpan ℤ A') : ℝ) ≤ (80 / Real.log 2) * Real.log K := by
   obtain ⟨A', hA'sub, hcard, hdim⟩ := weak_PFR_int_sumset hA hA₀ hAK
-  exact ⟨A', hA'sub, hcard, by simpa [AffineSpace.finrank] using hdim⟩
+  exact ⟨A', hA'sub, hcard, by simpa [AffineSpace.finrank, Submodule.finrank] using hdim⟩
 
 private theorem homomorphism_pfr_aux {G G' : Type*} [AddCommGroup G] [AddCommGroup G']
     [Module (ZMod 2) G] [Module (ZMod 2) G'] [Finite G] [Finite G'] (f : G → G') (S : Set G')
