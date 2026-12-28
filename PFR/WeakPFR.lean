@@ -1,12 +1,12 @@
 module
 
+public import AddCombi.LinearAlgebra.AffineSpace.Finrank
 public import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
 public import Mathlib.GroupTheory.Coset.Card
 public import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 public import Mathlib.LinearAlgebra.FreeModule.ModN
 public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
-public import PFR.ForMathlib.AffineSpaceDim
 public import PFR.ForMathlib.Entropy.RuzsaSetDist
 public import PFR.ImprovedPFR
 public import PFR.Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
@@ -793,24 +793,6 @@ subgroup. -/
 def not_in_coset {G : Type*} [AddCommGroup G] (A B : Set G) : Prop :=
   AddSubgroup.closure ((A - A) ∪ (B - B)) = ⊤
 
-/-- In fact one has equality here, but this is trickier to prove and not needed for the argument. -/
-lemma dimension_of_shift {G : Type*} [AddCommGroup G] {H : AddSubgroup G}
-    (A : Set H) (x : G) :
-    AffineSpace.finrank ℤ ((fun a : H ↦ (a : G) + x) '' A) = AffineSpace.finrank ℤ A := by
-  classical
-  calc
-    _ = AffineSpace.finrank ℤ (x +ᵥ Subtype.val '' A) := by
-      simp [← image_vadd, image_image, add_comm]
-    _ = AffineSpace.finrank ℤ (Subtype.val '' A) := by rw [AffineSpace.finrank_vadd_set]
-    _ = ((vectorSpan ℤ A).map H.subtype.toIntLinearMap).finrank := by
-      simp only [AffineSpace.finrank, vectorSpan, Submodule.map_span,
-        AddMonoidHom.coe_toIntLinearMap, AddSubgroup.subtype_apply]
-      congr! 2
-      symm
-      exact image_image2_distrib fun _ _ ↦ rfl
-    _ = AffineSpace.finrank ℤ A :=
-      (Submodule.equivMapOfInjective _ Subtype.val_injective _).symm.finrank_eq
-
 omit [Module.Finite ℤ G] [Module.Free ℤ G] in
 lemma conclusion_transfers {A B : Set G} (G' : AddSubgroup G) (A' B' : Set (G' : Set G))
     (hA : IsShift A A') (hB : IsShift B B') [Finite A'] [Finite B']
@@ -851,11 +833,8 @@ lemma conclusion_transfers {A B : Set G} (G' : AddSubgroup G) (A' B' : Set (G' :
       · rw [hB', Nat.card_image_of_injective hg]
       · rw [Nat.card_image_of_injective hf]
       rw [Nat.card_image_of_injective hg]
-  · convert! LE.le.trans _ hdim_ineq using 2
-    norm_cast
-    apply max_le_max
-    · exact (dimension_of_shift A'' x).le
-    · exact (dimension_of_shift B'' y).le
+  · convert! hdim_ineq using 2
+    rw [AffineSpace.finrank_image_coe_add, AffineSpace.finrank_image_coe_add]
 
 /-- If $A,B\subseteq \mathbb{Z}^d$ are finite non-empty sets then there exist non-empty
 $A'\subseteq A$ and $B'\subseteq B$ such that
