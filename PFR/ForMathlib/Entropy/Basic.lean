@@ -98,7 +98,7 @@ lemma entropy_le_log_card_of_mem_finite [MeasurableSingletonClass S]
     (hA : A.Finite) (hX : Measurable X) (h : ∀ᵐ ω ∂μ, X ω ∈ A) :
     H[X ; μ] ≤ log (Nat.card A) := by
   lift A to Finset S using hA
-  simpa using entropy_le_log_card_of_mem (A := A) hX (μ := μ) (by simpa)
+  simpa [Nat.card_eq_fintype_card] using entropy_le_log_card_of_mem (A := A) hX (μ := μ) (by simpa)
 
 /-- `H[X] = ∑ₛ P[X=s] log 1 / P[X=s]`. -/
 lemma entropy_eq_sum (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ] :
@@ -181,7 +181,7 @@ lemma IsUniform.entropy_eq [MeasurableSingletonClass S] {H : Finset S} {X : Ω �
     H[X ; μ] = log (Nat.card H) := by
   have (t : S) : negMulLog ((μ.map X).real {t}) = (μ.map X).real {t} * log (Nat.card H) := by
     by_cases ht : t ∈ H
-    · simp [negMulLog, IsUniform.measureReal_preimage_of_mem' hX hX' ht]
+    · simp [negMulLog, Nat.card_eq_fintype_card, IsUniform.measureReal_preimage_of_mem' hX hX' ht]
     · simp [negMulLog, map_measureReal_apply hX' (.singleton t), hX.measureReal_preimage_of_nmem ht]
   rw [entropy_eq_sum_finset' (A := H), Finset.sum_congr rfl (fun t _ ↦ this t), ← Finset.sum_mul,
     sum_measureReal_singleton]

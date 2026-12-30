@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Set.Card
 public import PFR.Mathlib.LinearAlgebra.Basis.VectorSpace
+public import PFR.Mathlib.SetTheory.Cardinal.Finite
 public import PFR.RhoFunctional
 
 /-!
@@ -129,7 +130,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
         rw [div_le_iff₀' (by positivity)]
         exact_mod_cast hG_card_le
       _ = (Nat.card H / Nat.card G : ℝ) * Nat.card c := by field_simp
-      _ = (Nat.card H / Nat.card A) * Nat.card c := by congr; simp [-Nat.card_eq_fintype_card, A]
+      _ = (Nat.card H / Nat.card A) * Nat.card c := by congr; simp [A]
   let T := (fun p ↦ p.2 - φ p.1) '' (c + {0} ×ˢ (H₁: Set G'))
   have :=
     calc

@@ -59,6 +59,7 @@ import PFR.Mathlib.Probability.Independence.Kernel.IndepFun
 import PFR.Mathlib.Probability.Kernel.Composition.Comp
 import PFR.Mathlib.Probability.Kernel.Disintegration
 import PFR.Mathlib.Probability.UniformOn
+import PFR.Mathlib.SetTheory.Cardinal.Finite
 import PFR.MoreRuzsaDist
 import PFR.MultiTauFunctional
 import PFR.RhoFunctional

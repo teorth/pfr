@@ -591,7 +591,7 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
     have (x) (hx : x ∈ H') : (μ.map U).real {x} = 1/(H : Set G).ncard := by
       rw [map_measureReal_apply hU (measurableSet_singleton _),
         hunif'.measureReal_preimage_of_mem hU hx]
-      simp [H', ← Nat.card_coe_set_eq]
+      simp [H', Nat.card_eq_fintype_card, ← Nat.card_coe_set_eq]
     congr! with x hx
     · exact this _ hx
     · exact this _ hx
@@ -601,8 +601,9 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
         using H.neg_mem_iff (x := -t + y)
     rw [h_indep.real_map_add_singleton_eq_sum measurable_fst measurable_snd]
     simp [μ'_sing_real, toFinite, uniformOn_real_singleton, ← ite_and, div_eq_mul_inv, -mul_inv_rev,
-      mul_inv, this, ← Finset.mem_inter, Finset.filter_mem_eq_inter]
-  have C : H'.card = (H : Set G).ncard := by simp [H', ← Nat.card_coe_set_eq]
+      mul_inv, this, Nat.card_eq_fintype_card, ← Finset.mem_inter, Finset.filter_mem_eq_inter]
+  have C : H'.card = (H : Set G).ncard := by
+    simp [H', Nat.card_eq_fintype_card, ← Nat.card_coe_set_eq]
   simp only [this, one_div, Nat.card_eq_fintype_card, Fintype.card_coe, Finset.sum_const, C,
     nsmul_eq_mul, ← mul_assoc]
   rw [mul_inv_cancel₀, one_mul]; swap
@@ -612,7 +613,7 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
     have : Nonempty (A ∩ (t +ᵥ (H : Set G)) : Set G) := h'A.to_subtype
     exact Nat.card_pos.ne'
   have C₃ : (H : Set G).ncard ≠ 0 := Nat.card_pos.ne'
-  rw [← log_div (by positivity) (by simpa using C₁)]
+  rw [← log_div (by positivity) (by simpa [Nat.card_eq_fintype_card] using C₁)]
   congr 1
   field_simp
 

@@ -1049,7 +1049,7 @@ theorem weak_PFR_int_sumset
     have hruzsa : ((A - A).card : ℝ) * A.card ≤ ((A + A).card : ℝ) * (A + A).card :=
       mod_cast Finset.ruzsa_triangle_inequality_sub_add_add A A A
     have : ((A - A).card : ℝ) ≤ K ^ 2 * A.card := by nlinarith
-    simpa [← Finset.coe_sub] using this
+    simpa [Nat.card_eq_fintype_card, ← Finset.coe_sub] using this
   obtain ⟨A', hA'sub, hcard, hdim⟩ := weak_PFR_int (K := K ^ 2) hnA hdiff
   refine ⟨A', hA'sub, ?_, ?_⟩
   · grw [hcard]
