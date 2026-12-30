@@ -142,8 +142,7 @@ lemma IsUniform.measure_preimage_of_mem
     _ = ∑ _x ∈ H, μ (X ⁻¹' {s}) :=
       Finset.sum_congr rfl fun x hx ↦ h.eq_of_mem (by simpa using hx) hs
     _ = H.card * μ (X ⁻¹' {s}) := by simp
-    _ = (Nat.card H) * μ (X ⁻¹' {s}) := by
-      congr; simp
+    _ = Nat.card H * μ (X ⁻¹' {s}) := by congr; simp [Nat.card_eq_fintype_card]
   rcases Nat.eq_zero_or_pos (Nat.card H) with hH|hH
   · simp only [hH, CharP.cast_eq_zero, zero_mul, Measure.measure_univ_eq_zero] at B
     simp [B]
@@ -155,7 +154,7 @@ lemma IsUniform.measure_preimage_of_mem
 lemma IsUniform.measureReal_preimage_of_mem {A : Finset S} [IsProbabilityMeasure μ]
     (h : IsUniform A X μ) (hX : Measurable X) {s : S} (hs : s ∈ A) :
     μ.real (X ⁻¹' {s}) = 1 / A.card := by
-  simp [measureReal_def, h.measure_preimage_of_mem hX hs]
+  simp [measureReal_def, Nat.card_eq_fintype_card, h.measure_preimage_of_mem hX hs]
 
 lemma IsUniform.measureReal_preimage_of_mem' {A : Finset S} [IsProbabilityMeasure μ]
     (h : IsUniform A X μ) (hX : Measurable X) {s : S} (hs : s ∈ A) :

@@ -54,7 +54,8 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     (A.dens ^ 3 / K ^ 2 : ℝ)
       = A.dens ^ 3 * K⁻¹ ^ 2 := by ring
     _ ≤ A.dens ^ 3 * Finset.dens {x : G × G | f (x.1 + x.2) = f x.1 + f x.2} ^ 2 := by gcongr
-    _ = {ab ∈ A ×ˢ A | ab.1 + ab.2 ∈ A}.dens ^ 2 / A.dens := by simp [dens, hA, this]; field_simp
+    _ = {ab ∈ A ×ˢ A | ab.1 + ab.2 ∈ A}.dens ^ 2 / A.dens := by
+      simp [dens, hA, this, Nat.card_eq_fintype_card]; field_simp
     _ ≤ E[A] := by field_simp; norm_cast; exact card_sq_le_card_mul_addEnergy' ..
   obtain ⟨A', hA', hA'1, hA'2⟩ :=
     BSG_self' (sq_nonneg K) hA_nonempty (by simpa only [inv_mul_eq_div] using this)
@@ -175,7 +176,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     _ ≤ ((2 ^ 14 * K ^ 12) ^ 5 * (A' : Set (G × G')).ncard ^ (1 / 2 : ℝ) *
       Nat.card H ^ (-1 / 2 : ℝ)) ^ 2 * Nat.card H / (A' : Set (G × G')).ncard := by
       gcongr; exact hc_card
-    _ = 2 ^ 140 * K ^ 120 := by rpow_simp; simp [-Nat.card_eq_fintype_card]; field_simp; norm_num
+    _ = 2 ^ 140 * K ^ 120 := by rpow_simp; simp; field_simp; norm_num
 
 /-- Non canonical isomorphism between a finite 2-torsion group and its dual into `ZMod 2`. -/
 noncomputable def dual_iso : G ≃+ (G →+ ZMod 2) := by
@@ -252,9 +253,13 @@ theorem card_of_slice [Finite G] (A : Set G) :
   have : Fintype (G →+ ZMod 2) := Fintype.ofEquiv G dual_iso.toEquiv
   have h1 := calc
         2 * ∑ φ : G →+ ZMod 2, Nat.card {x | x ∈ A ∧ φ x = 1}
-    _ = 2 * ∑ φ : G →+ ZMod 2, ∑ x ∈ A, if φ x = 1 then 1 else 0 := by simp [Fintype.subtype_card]
+    _ = 2 * ∑ φ : G →+ ZMod 2, ∑ x ∈ A, if φ x = 1 then 1 else 0 := by
+      simp only [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', sum_boole, Nat.cast_id]
+      congr! with φ
+      ext
+      simp
     _ = 2 * ∑ x ∈ A, Nat.card {φ : G →+ ZMod 2 | φ x = 1} := by
-      rw [Finset.sum_comm]; simp [Fintype.subtype_card]
+      rw [Finset.sum_comm]; simp [Set.ncard_eq_toFinset_card']
     _ ≥ 2 * ∑ x ∈ A.toFinset.erase 0, Nat.card {φ : G →+ ZMod 2 | φ x = 1} := by
       by_cases h : 0 ∈ A
       · rw [← Finset.sum_erase_add (s := A.toFinset) (a := 0)]
